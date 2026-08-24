@@ -57,31 +57,25 @@ const topics = [
 
   <section class="block">
     <div class="wrap">
-      <div class="topic-accordions">
-        {topics.map((t) => (
-          <details class="topic-accordion">
-            <summary>{t.title}</summary>
-            <div class="topic-detail">
-              <div class="topic-text">
-                <p>{t.body}</p>
-                {t.pubs.length > 0 && (
-                  <details class="pub-toggle">
-                    <summary>{t.pubs.length > 1 ? 'Relevant Publications' : 'Relevant Publication'}</summary>
-                    <ul>
-                      {t.pubs.map((p) => (
-                        <li><a href={p.href} target="_blank" rel="noopener">{p.label}</a></li>
-                      ))}
-                    </ul>
-                  </details>
-                )}
+      {topics.map((t, i) => (
+        <div class={`topic-row ${i % 2 === 1 ? 'reverse' : ''}`}>
+          <div class="topic-text">
+            <h3>{t.title}</h3>
+            <p>{t.body}</p>
+            {t.pubs.length > 0 && (
+              <div class="topic-pub">
+                <strong>{t.pubs.length > 1 ? 'Relevant Publications' : 'Relevant Publication'}</strong>
+                {t.pubs.map((p) => (
+                  <div><a href={p.href} target="_blank" rel="noopener">{p.label}</a></div>
+                ))}
               </div>
-              <div class="topic-image">
-                <img src={t.img} alt={t.title} loading="lazy" />
-              </div>
-            </div>
-          </details>
-        ))}
-      </div>
+            )}
+          </div>
+          <div class="topic-image">
+            <img src={t.img} alt={t.title} loading="lazy" />
+          </div>
+        </div>
+      ))}
     </div>
   </section>
 </Base>

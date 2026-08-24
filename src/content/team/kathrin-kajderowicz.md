@@ -2,5 +2,5 @@
 name: "Kathrin Kajderowicz"
 role: "Graduate Student"
 status: "alumni"
-order: 6
+alumniYear: 2025
 ---

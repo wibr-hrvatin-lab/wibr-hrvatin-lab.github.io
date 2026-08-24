@@ -2,5 +2,5 @@
 name: "Wenhui Li"
 role: "Research Technician"
 status: "alumni"
-order: 3
+alumniYear: 2026
 ---

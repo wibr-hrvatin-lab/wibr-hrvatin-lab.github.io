@@ -2,5 +2,5 @@
 name: "Andrew Lee"
 role: "Postdoctoral Fellow"
 status: "alumni"
-order: 2
+alumniYear: 2026
 ---
