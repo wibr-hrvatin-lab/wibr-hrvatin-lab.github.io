@@ -21,12 +21,6 @@ const tierGroups = TIERS.map((t) => ({
 })).filter((g) => g.members.length > 0);
 ---
 <Base title="Team">
-  <section class="hero">
-    <div class="wrap">
-      <h1>Team</h1>
-    </div>
-  </section>
-
   <section class="block">
     <div class="wrap">
       {tierGroups.map((group) => (

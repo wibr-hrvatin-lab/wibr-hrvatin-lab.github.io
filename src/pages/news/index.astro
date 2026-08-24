@@ -6,11 +6,6 @@ const RECENT_COUNT = 6;
 const posts = (await getCollection('news')).sort((a, b) => b.data.date - a.data.date).slice(0, RECENT_COUNT);
 ---
 <Base title="News">
-  <section class="hero">
-    <div class="wrap">
-      <h1>Lab News</h1>
-    </div>
-  </section>
   <section class="block">
     <div class="wrap">
       <div class="news-list">

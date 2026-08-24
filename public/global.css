@@ -49,12 +49,12 @@ a { color: var(--blue-500); }
   flex-direction: column;
 }
 .brand-title {
-  font-size: 1.4rem;
+  font-size: 2.35rem;
   font-weight: bold;
   letter-spacing: 0.03em;
 }
 .brand-sub {
-  font-size: 0.8rem;
+  font-size: 1.35rem;
   color: var(--muted);
 }
 .site-header nav ul {
@@ -68,7 +68,7 @@ a { color: var(--blue-500); }
 .site-header nav a {
   text-decoration: none;
   color: var(--ink);
-  font-size: 0.95rem;
+  font-size: 1.6rem;
   padding-bottom: 2px;
   border-bottom: 2px solid transparent;
   transition: color 0.2s, border-color 0.2s;
@@ -103,7 +103,7 @@ a { color: var(--blue-500); }
 /* Homepage hero */
 .hero-landing {
   position: relative;
-  min-height: 92vh;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
