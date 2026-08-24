@@ -4,5 +4,6 @@ role: "Administrative Lab Manager"
 email: "swilliam@wi.mit.edu"
 photo: "/images/team/sumiko-williams.jpg"
 status: "current"
+tier: "leadership"
 order: 3
 ---

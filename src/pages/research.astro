@@ -6,31 +6,40 @@ const topics = [
     title: 'Neuronal Regulation and Physiology',
     img: '/images/research/neuronal-regulation.png',
     body: `How do animals initiate profoundly hypothermic and hypometabolic states such as torpor and hibernation? Building on our discovery of neurons that regulate mouse torpor, we are exploring a) how torpor-regulating neurons receive information about the body's energy-state, and b) how these neurons act to alter whole-body metabolism and body temperature.`,
-    citation: 'Hrvatin et al. Nature 2020',
+    pubs: [
+      { label: 'Hrvatin et al. Neurons that regulate mouse torpor. Nature (2020)', href: 'https://doi.org/10.1038/s41586-020-2387-5' },
+    ],
   },
   {
     title: 'Cellular Adaptations',
     img: '/images/research/cellular-adaptations.png',
     body: `Cells from hibernating organisms have evolved the ability to survive extreme cold temperatures for many weeks to months. Using genetic screens, we're investigating the species-specific mechanisms of extreme cold tolerance and exploring whether these mechanisms can be induced in non-hibernating organisms including humans.`,
-    citation: 'Lam, Kajderowicz et al. eLife 2024',
+    pubs: [
+      { label: 'Lam, Kajderowicz et al. Multi-species genome-wide CRISPR screens identify conserved suppressors of cold-induced cell death. eLife (2024)', href: 'https://doi.org/10.7554/eLife.102310.1' },
+    ],
   },
   {
     title: 'Aging, Disease, and Applications',
     img: '/images/research/aging-disease.png',
     body: `It has long been known that hibernators live longer than closely related non-hibernators, that cancer cells do not replicate during hibernation, and that hypothermic states are neuroprotective during hypoxic/ischemic injury. The mechanisms behind these observations, however, remain a mystery. By inducing a long-term hibernation-like state in mice and natural hibernation in hamsters, we are examining the effects of these states on aging, lifespan, tissue repair, and progression of cancer.`,
-    citation: 'Jayne et al. Nature Aging 2025',
+    pubs: [
+      { label: 'Jayne et al. A torpor-like state in mice slows blood epigenetic aging and prolongs healthspan. Nature Aging (2025)', href: 'https://doi.org/10.1038/s43587-025-00830-4' },
+    ],
   },
   {
     title: 'Technology: Cell Type Specific Viruses',
     img: '/images/research/cell-type-viruses.png',
     body: `A lack of tools to access defined cell types is a major impediment to efforts to study brain function including behaviors such as torpor and hibernation. To address this issue, we developed the PESCA (Parallel Enhancer Single Cell Assay) platform for screening of enhancers that drive cell-type-specific expression from adeno-associated viruses (AAVs) enabling genetic access to individual cell types in mice, hibernators, as well as primates.`,
-    citation: 'Hrvatin et al. eLife 2019 · Nagy et al. PNAS 2024',
+    pubs: [
+      { label: 'Hrvatin et al. A scalable platform for the development of cell-type-specific viral drivers. eLife (2019)', href: 'https://doi.org/10.7554/eLife.48089' },
+      { label: 'Nagy et al. Cis-regulatory elements driving motor neuron-restricted viral payload expression within the mammalian spinal cord. PNAS (2024)', href: 'https://doi.org/10.1073/pnas.2418024121' },
+    ],
   },
   {
     title: 'Freeze Tolerance',
     img: '/images/research/tardigrade.png',
     body: `We explore the fascinating survival mechanisms of tardigrades, tiny water-dwelling creatures, often called "water bears". These animals are renowned for their resilience to extreme conditions, such as severe dryness, freezing temperatures, high radiation, and even the vacuum of space. One of their most remarkable abilities is cryobiosis – the capacity to survive being frozen at temperatures as low as -196°Celsius, perhaps the closest natural phenomenon to the science fiction concept of "suspended animation". We are learning from these remarkable organisms how to develop novel approaches towards human cell, tissue, and organ preservation.`,
-    citation: null,
+    pubs: [],
   },
 ];
 ---
@@ -44,12 +53,17 @@ const topics = [
     <div class="wrap">
       {topics.map((t) => (
         <div class="research-item">
+          <h2>{t.title}</h2>
+          <p>{t.body}</p>
           <img src={t.img} alt={t.title} loading="lazy" />
-          <div>
-            <h2>{t.title}</h2>
-            <p>{t.body}</p>
-            {t.citation && <span class="citation">{t.citation}</span>}
-          </div>
+          {t.pubs.length > 0 && (
+            <div class="pub-line">
+              <strong>{t.pubs.length > 1 ? 'Relevant Publications' : 'Relevant Publication'}</strong>
+              {t.pubs.map((p) => (
+                <div><a href={p.href} target="_blank" rel="noopener">{p.label}</a></div>
+              ))}
+            </div>
+          )}
         </div>
       ))}
     </div>

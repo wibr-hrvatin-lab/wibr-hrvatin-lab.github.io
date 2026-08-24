@@ -1,9 +1,13 @@
 :root {
-  --ink: #1b1b1b;
-  --muted: #5a5a5a;
-  --bg: #ffffff;
-  --accent: #7a2e2e;
-  --border: #e4e0da;
+  /* palette sampled from the lab's own thermal-imaging photo of a torpid vs. active mouse */
+  --navy-900: #05082b;   /* deep background of the thermal image */
+  --blue-500: #1c6fd6;   /* "cold" mouse tone */
+  --gold-400: #ffb703;   /* "hot" mouse tone */
+  --orange-600: #fb5533;
+  --bg: #fdfcf9;
+  --ink: #14162c;
+  --muted: #5b5f78;
+  --border: #e3e2ee;
   --max-width: 1080px;
 }
 
@@ -23,11 +27,12 @@ body {
   padding: 0 1.5rem;
 }
 
-a { color: var(--accent); }
+a { color: var(--blue-500); }
 
 /* Header */
 .site-header {
   border-bottom: 1px solid var(--border);
+  background: var(--bg);
 }
 .header-inner {
   display: flex;
@@ -66,13 +71,92 @@ a { color: var(--accent); }
   font-size: 0.95rem;
   padding-bottom: 2px;
   border-bottom: 2px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
 }
 .site-header nav a:hover,
 .site-header nav a[aria-current="page"] {
-  border-bottom-color: var(--accent);
+  color: var(--blue-500);
+  border-bottom-color: var(--blue-500);
 }
 
-/* Hero */
+/* Transparent header overlaid on the homepage hero */
+.site-header.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background: transparent;
+  border-bottom: none;
+}
+.site-header.overlay .brand-title,
+.site-header.overlay .brand-sub,
+.site-header.overlay nav a {
+  color: #fff;
+}
+.site-header.overlay nav a:hover,
+.site-header.overlay nav a[aria-current="page"] {
+  color: var(--gold-400);
+  border-bottom-color: var(--gold-400);
+}
+
+/* Homepage hero */
+.hero-landing {
+  position: relative;
+  min-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 8rem;
+  text-align: center;
+  color: #fff;
+  /* rgba stops below match --navy-900 (#05082b) at varying opacity, for legibility over the photo */
+  background-image:
+    linear-gradient(to bottom, rgba(5, 8, 43, 0.55) 0%, rgba(5, 8, 43, 0.1) 35%, rgba(5, 8, 43, 0.15) 60%, rgba(5, 8, 43, 0.8) 100%),
+    url('/images/hero/thermal-mice.jpeg');
+  background-size: cover;
+  background-position: center;
+}
+.hero-landing h1 {
+  font-size: 2.75rem;
+  letter-spacing: 0.06em;
+  margin: 0 0 0.5rem;
+  text-transform: uppercase;
+}
+.hero-landing p.hero-org {
+  margin: 0.15rem 0;
+  font-size: 1.05rem;
+  color: #e7e9f7;
+}
+.hero-landing p.hero-org.dept {
+  color: #c3c8e8;
+  font-size: 0.95rem;
+}
+.hero-button {
+  display: inline-block;
+  margin-top: 2.5rem;
+  padding: 1rem 2.25rem;
+  background: rgba(28, 111, 214, 0.35);
+  border: 2px solid var(--blue-500);
+  color: #fff;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.95rem;
+  border-radius: 4px;
+  transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease, transform 0.2s ease, color 0.4s ease;
+  box-shadow: 0 0 0 rgba(255, 183, 3, 0);
+}
+.hero-button:hover {
+  background: linear-gradient(135deg, var(--gold-400), var(--orange-600));
+  border-color: var(--gold-400);
+  color: #1a0f00;
+  box-shadow: 0 0 32px 8px rgba(255, 183, 3, 0.55);
+  transform: translateY(-2px);
+}
+
+/* Generic inner-page hero */
 .hero {
   padding: 3rem 0 2rem;
   border-bottom: 1px solid var(--border);
@@ -97,49 +181,91 @@ section.block h2 {
   margin-bottom: 1rem;
 }
 
+/* Research page — heading, text, image below, publication line beneath */
 .research-item {
-  display: grid;
-  grid-template-columns: 220px 1fr;
-  gap: 1.5rem;
-  margin-bottom: 2.5rem;
-  align-items: start;
+  max-width: 72ch;
+  margin: 0 auto 4rem;
+}
+.research-item h2 {
+  font-size: 1.4rem;
+  margin-bottom: 0.75rem;
 }
 .research-item img {
-  width: 100%;
+  display: block;
+  max-width: 100%;
+  width: 420px;
+  margin: 1.5rem auto;
   border-radius: 4px;
 }
-.research-item .citation {
-  display: block;
-  margin-top: 0.5rem;
-  font-size: 0.85rem;
+.research-item .pub-line {
+  margin-top: 1rem;
+  font-size: 0.9rem;
   color: var(--muted);
-  font-style: italic;
 }
-@media (max-width: 640px) {
-  .research-item { grid-template-columns: 1fr; }
+.research-item .pub-line strong {
+  color: var(--ink);
+  font-weight: normal;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  display: block;
+  margin-bottom: 0.35rem;
 }
 
-/* Team grid */
+/* Team */
+.team-tier { margin-bottom: 3rem; }
+.team-tier .tier-label {
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 1.25rem;
+  text-align: center;
+}
 .team-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 1.75rem;
 }
+.team-tier.leadership .team-grid {
+  grid-template-columns: repeat(3, minmax(180px, 240px));
+  justify-content: center;
+}
 .team-card { text-align: center; }
-.team-card img {
+.team-card .photo-flip {
+  position: relative;
   width: 140px;
   height: 140px;
-  object-fit: cover;
+  margin: 0 auto 0.5rem;
   border-radius: 50%;
-  margin-bottom: 0.5rem;
+  overflow: hidden;
 }
+.team-card .photo-flip img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.4s ease;
+}
+.team-card .photo-flip img.photo-2 { opacity: 0; }
+.team-card .photo-flip:hover img.photo-1 { opacity: 0; }
+.team-card .photo-flip:hover img.photo-2 { opacity: 1; }
 .team-card h3 { margin: 0.25rem 0 0; font-size: 1rem; }
 .team-card .role { font-size: 0.85rem; color: var(--muted); margin: 0.15rem 0; }
 .team-card a { font-size: 0.85rem; }
 
-.alumni-list { margin-top: 1rem; }
-.alumni-list li { margin-bottom: 0.5rem; }
-.alumni-list .role { color: var(--muted); font-size: 0.9rem; }
+.alumni-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem 2rem;
+  list-style: none;
+  padding: 0;
+  margin-top: 1rem;
+}
+.alumni-grid li { margin: 0; }
+.alumni-grid .role { color: var(--muted); font-size: 0.9rem; }
+.alumni-grid .note { font-size: 0.85rem; color: var(--muted); margin-top: 0.15rem; }
 
 /* News */
 .news-list { display: flex; flex-direction: column; gap: 2rem; }
@@ -149,12 +275,46 @@ section.block h2 {
 @media (max-width: 640px) {
   .news-item { grid-template-columns: 1fr; }
 }
+.news-archive-link {
+  margin-top: 2.5rem;
+  text-align: center;
+}
+.news-archive-link a {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  border: 2px solid var(--blue-500);
+  border-radius: 4px;
+  text-decoration: none;
+  color: var(--blue-500);
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+  transition: background 0.3s, color 0.3s;
+}
+.news-archive-link a:hover {
+  background: var(--blue-500);
+  color: #fff;
+}
 
 /* Publications */
 .pub-list { list-style: none; padding: 0; }
 .pub-list li { margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
 .pub-list .pub-title { font-weight: bold; }
 .pub-list .pub-meta { color: var(--muted); font-size: 0.9rem; }
+
+/* Contact map */
+.contact-map {
+  margin-top: 2rem;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.contact-map iframe {
+  width: 100%;
+  height: 350px;
+  border: 0;
+  display: block;
+}
 
 /* Footer */
 .site-footer {

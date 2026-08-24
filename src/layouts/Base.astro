@@ -1,7 +1,6 @@
 ---
-const { title = 'Hrvatin Lab' } = Astro.props;
+const { title = 'Hrvatin Lab', transparentHeader = false } = Astro.props;
 const nav = [
-  { href: '/', label: 'Home' },
   { href: '/research/', label: 'Research' },
   { href: '/team/', label: 'Team' },
   { href: '/news/', label: 'News' },
@@ -21,7 +20,7 @@ const currentPath = Astro.url.pathname;
     <script defer src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
   </head>
   <body>
-    <header class="site-header">
+    <header class:list={["site-header", { overlay: transparentHeader }]}>
       <div class="wrap header-inner">
         <a class="brand" href="/">
           <span class="brand-title">Hrvatin Lab</span>

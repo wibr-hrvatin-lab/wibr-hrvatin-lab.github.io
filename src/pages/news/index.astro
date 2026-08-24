@@ -2,7 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 
-const posts = (await getCollection('news')).sort((a, b) => b.data.date - a.data.date);
+const RECENT_COUNT = 6;
+const posts = (await getCollection('news')).sort((a, b) => b.data.date - a.data.date).slice(0, RECENT_COUNT);
 ---
 <Base title="News">
   <section class="hero">
@@ -24,6 +25,9 @@ const posts = (await getCollection('news')).sort((a, b) => b.data.date - a.data.
             </div>
           </div>
         ))}
+      </div>
+      <div class="news-archive-link">
+        <a href="/news/archive/">News Archive</a>
       </div>
     </div>
   </section>

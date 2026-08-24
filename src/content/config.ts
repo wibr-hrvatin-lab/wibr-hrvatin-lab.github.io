@@ -7,7 +7,9 @@ const team = defineCollection({
     role: z.string(),
     email: z.string().optional(),
     photo: z.string().optional(),
+    photo2: z.string().optional(),
     status: z.enum(['current', 'alumni']),
+    tier: z.enum(['leadership', 'postdoc', 'grad-student', 'research-tech', 'urop']).optional(),
     order: z.number().default(100),
   }),
 });

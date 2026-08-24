@@ -30,11 +30,17 @@ collections:
       - { label: "Role", name: "role", widget: "string" }
       - { label: "Email", name: "email", widget: "string", required: false }
       - { label: "Photo", name: "photo", widget: "image", required: false }
+      - { label: "Photo (hover / flip)", name: "photo2", widget: "image", required: false }
       - label: "Status"
         name: "status"
         widget: "select"
         options: ["current", "alumni"]
-      - { label: "Sort order", name: "order", widget: "number", default: 100 }
+      - label: "Tier (current members only — controls grouping on the Team page)"
+        name: "tier"
+        widget: "select"
+        required: false
+        options: ["leadership", "postdoc", "grad-student", "research-tech", "urop"]
+      - { label: "Sort order (within tier, or within alumni)", name: "order", widget: "number", default: 100 }
       - { label: "Note (alumni current position, etc.)", name: "body", widget: "markdown", required: false }
 
   - name: "publications"
