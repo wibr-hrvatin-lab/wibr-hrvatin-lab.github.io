@@ -6,5 +6,5 @@ photo: "/images/team/aleksandar-markovski.jpg"
 photo2: "/images/team/aleksandar-markovski-2.jpg"
 status: "current"
 tier: "grad-student"
-order: 4
+order: 5
 ---
