@@ -4,7 +4,12 @@ import { getCollection } from 'astro:content';
 
 const all = await getCollection('team');
 const current = all.filter((m) => m.data.status === 'current');
-const alumni = all.filter((m) => m.data.status === 'alumni').sort((a, b) => a.data.order - b.data.order);
+const alumni = all.filter((m) => m.data.status === 'alumni').sort((a, b) => {
+  // newest alumniYear first; entries without a year sort alphabetically after any that have one
+  const ay = a.data.alumniYear ?? -Infinity;
+  const by = b.data.alumniYear ?? -Infinity;
+  return ay !== by ? by - ay : a.data.name.localeCompare(b.data.name);
+});
 const alumniRendered = await Promise.all(alumni.map((m) => m.render()));
 
 const TIERS = [

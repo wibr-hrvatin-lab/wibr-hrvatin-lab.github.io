@@ -57,7 +57,6 @@ const topics = [
 
   <section class="block">
     <div class="wrap">
-      <h2>Dive Deeper</h2>
       <div class="topic-accordions">
         {topics.map((t) => (
           <details class="topic-accordion">
@@ -66,12 +65,14 @@ const topics = [
               <div class="topic-text">
                 <p>{t.body}</p>
                 {t.pubs.length > 0 && (
-                  <div class="topic-pub">
-                    <strong>{t.pubs.length > 1 ? 'Relevant Publications' : 'Relevant Publication'}</strong>
-                    {t.pubs.map((p) => (
-                      <div><a href={p.href} target="_blank" rel="noopener">{p.label}</a></div>
-                    ))}
-                  </div>
+                  <details class="pub-toggle">
+                    <summary>{t.pubs.length > 1 ? 'Relevant Publications' : 'Relevant Publication'}</summary>
+                    <ul>
+                      {t.pubs.map((p) => (
+                        <li><a href={p.href} target="_blank" rel="noopener">{p.label}</a></li>
+                      ))}
+                    </ul>
+                  </details>
                 )}
               </div>
               <div class="topic-image">

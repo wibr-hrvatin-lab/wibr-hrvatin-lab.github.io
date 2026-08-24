@@ -40,7 +40,11 @@ collections:
         widget: "select"
         required: false
         options: ["leadership", "postdoc", "grad-student", "research-tech", "urop"]
-      - { label: "Sort order (within tier, or within alumni)", name: "order", widget: "number", default: 100 }
+      - { label: "Sort order (current members only — position within their tier)", name: "order", widget: "number", default: 100 }
+      - label: "Year became alumni (alumni only — newest year shown first; leave blank to sort alphabetically instead)"
+        name: "alumniYear"
+        widget: "number"
+        required: false
       - { label: "Note (alumni current position, etc.)", name: "body", widget: "markdown", required: false }
 
   - name: "publications"

@@ -2,6 +2,6 @@
 name: "Aurora Lavin-Peter"
 role: "Lab Manager"
 status: "alumni"
-order: 3
+alumniYear: 2024
 ---
 Currently a JD student at UNC School of Law.

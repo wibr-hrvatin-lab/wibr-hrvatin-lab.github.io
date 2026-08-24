@@ -11,6 +11,7 @@ const team = defineCollection({
     status: z.enum(['current', 'alumni']),
     tier: z.enum(['leadership', 'postdoc', 'grad-student', 'research-tech', 'urop']).optional(),
     order: z.number().default(100),
+    alumniYear: z.number().optional(),
   }),
 });
 
