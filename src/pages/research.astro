@@ -3,43 +3,74 @@ import Base from '../layouts/Base.astro';
 
 const topics = [
   {
-    title: 'Neuronal Regulation and Physiology',
-    img: '/images/research/neuronal-regulation.png',
-    body: `How do animals initiate profoundly hypothermic and hypometabolic states such as torpor and hibernation? Building on our discovery of neurons that regulate mouse torpor, we are exploring a) how torpor-regulating neurons receive information about the body's energy-state, and b) how these neurons act to alter whole-body metabolism and body temperature.`,
-    pubs: [
-      { label: 'Hrvatin et al. Neurons that regulate mouse torpor. Nature (2020)', href: 'https://doi.org/10.1038/s41586-020-2387-5' },
+    id: 'overview',
+    navLabel: 'Overview',
+    title: null,
+    body: [
+      `To survive extreme environments, many animals have evolved the ability to profoundly decrease metabolic rate and body temperature and enter states of dormancy, such as torpor, hibernation, and cryobiosis. Our laboratory studies the mysteries of how animals and their cells initiate, regulate, and survive these adaptations.`,
+      `Specifically, we focus on investigating: 1) how the brain regulates torpor (in mice) and hibernation (in hamsters), 2) how cells from various organisms adapt to function at low temperatures, 3) how tardigrades evolved to survive cycles of freezing and thawing, and 4) the applications of these states to slowing down tissue damage, disease progression, aging, and cryopreservation. Our long-term goal is to explore potential applications of inducing similar states of "suspended animation" in humans.`,
     ],
-  },
-  {
-    title: 'Cellular Adaptations',
-    img: '/images/research/cellular-adaptations.png',
-    body: `Cells from hibernating organisms have evolved the ability to survive extreme cold temperatures for many weeks to months. Using genetic screens, we're investigating the species-specific mechanisms of extreme cold tolerance and exploring whether these mechanisms can be induced in non-hibernating organisms including humans.`,
-    pubs: [
-      { label: 'Lam, Kajderowicz et al. Multi-species genome-wide CRISPR screens identify conserved suppressors of cold-induced cell death. eLife (2024)', href: 'https://doi.org/10.7554/eLife.102310.1' },
-    ],
-  },
-  {
-    title: 'Aging, Disease, and Applications',
-    img: '/images/research/aging-disease.png',
-    body: `It has long been known that hibernators live longer than closely related non-hibernators, that cancer cells do not replicate during hibernation, and that hypothermic states are neuroprotective during hypoxic/ischemic injury. The mechanisms behind these observations, however, remain a mystery. By inducing a long-term hibernation-like state in mice and natural hibernation in hamsters, we are examining the effects of these states on aging, lifespan, tissue repair, and progression of cancer.`,
-    pubs: [
-      { label: 'Jayne et al. A torpor-like state in mice slows blood epigenetic aging and prolongs healthspan. Nature Aging (2025)', href: 'https://doi.org/10.1038/s43587-025-00830-4' },
-    ],
-  },
-  {
-    title: 'Technology: Cell Type Specific Viruses',
-    img: '/images/research/cell-type-viruses.png',
-    body: `A lack of tools to access defined cell types is a major impediment to efforts to study brain function including behaviors such as torpor and hibernation. To address this issue, we developed the PESCA (Parallel Enhancer Single Cell Assay) platform for screening of enhancers that drive cell-type-specific expression from adeno-associated viruses (AAVs) enabling genetic access to individual cell types in mice, hibernators, as well as primates.`,
-    pubs: [
-      { label: 'Hrvatin et al. A scalable platform for the development of cell-type-specific viral drivers. eLife (2019)', href: 'https://doi.org/10.7554/eLife.48089' },
-      { label: 'Nagy et al. Cis-regulatory elements driving motor neuron-restricted viral payload expression within the mammalian spinal cord. PNAS (2024)', href: 'https://doi.org/10.1073/pnas.2418024121' },
-    ],
-  },
-  {
-    title: 'Freeze Tolerance',
-    img: '/images/research/tardigrade.png',
-    body: `We explore the fascinating survival mechanisms of tardigrades, tiny water-dwelling creatures, often called "water bears". These animals are renowned for their resilience to extreme conditions, such as severe dryness, freezing temperatures, high radiation, and even the vacuum of space. One of their most remarkable abilities is cryobiosis – the capacity to survive being frozen at temperatures as low as -196°Celsius, perhaps the closest natural phenomenon to the science fiction concept of "suspended animation". We are learning from these remarkable organisms how to develop novel approaches towards human cell, tissue, and organ preservation.`,
     pubs: [],
+    img: null,
+  },
+  {
+    id: 'neuronal-regulation',
+    navLabel: 'Neuronal Regulation',
+    title: 'How do animals initiate torpor and hibernation?',
+    body: [
+      `How do animals initiate profoundly hypothermic and hypometabolic states such as torpor and hibernation? Building on our discovery of neurons that regulate mouse torpor, we are exploring a) how torpor-regulating neurons receive information about the body's energy-state, and b) how these neurons act to alter whole-body metabolism and body temperature.`,
+    ],
+    pubs: [
+      { authors: 'Hrvatin, S., Sun, S., Wilcox, O.F., et al.', year: 2020, title: 'Neurons that regulate mouse torpor.', venue: 'Nature 583, 115–121', href: 'https://doi.org/10.1038/s41586-020-2387-5' },
+    ],
+    img: '/images/research/neuronal-regulation.png',
+  },
+  {
+    id: 'cellular-adaptations',
+    navLabel: 'Cellular Adaptations',
+    title: 'How do cells survive extreme cold?',
+    body: [
+      `Cells from hibernating organisms have evolved the ability to survive extreme cold temperatures for many weeks to months. Using genetic screens, we're investigating the species-specific mechanisms of extreme cold tolerance and exploring whether these mechanisms can be induced in non-hibernating organisms including humans.`,
+    ],
+    pubs: [
+      { authors: 'Lam, B., Kajderowicz, K.M., Keys, H.R., et al.', year: 2024, title: 'Multi-species genome-wide CRISPR screens identify conserved suppressors of cold-induced cell death.', venue: 'eLife 13:RP102310', href: 'https://doi.org/10.7554/eLife.102310.1' },
+    ],
+    img: '/images/research/cellular-adaptations.png',
+  },
+  {
+    id: 'aging-disease',
+    navLabel: 'Aging, Disease, and Applications',
+    title: 'Can torpor-like states slow aging and disease?',
+    body: [
+      `It has long been known that hibernators live longer than closely related non-hibernators, that cancer cells do not replicate during hibernation, and that hypothermic states are neuroprotective during hypoxic/ischemic injury. The mechanisms behind these observations, however, remain a mystery. By inducing a long-term hibernation-like state in mice and natural hibernation in hamsters, we are examining the effects of these states on aging, lifespan, tissue repair, and progression of cancer.`,
+    ],
+    pubs: [
+      { authors: 'Jayne, L., Lavin-Peter, A., Roessler, J., et al.', year: 2025, title: 'A torpor-like state in mice slows blood epigenetic aging and prolongs healthspan.', venue: 'Nat Aging 5, 437–449', href: 'https://doi.org/10.1038/s43587-025-00830-4' },
+    ],
+    img: '/images/research/aging-disease.png',
+  },
+  {
+    id: 'cell-type-viruses',
+    navLabel: 'Cell Type Specific Viruses',
+    title: 'How can we gain genetic access to individual cell types?',
+    body: [
+      `A lack of tools to access defined cell types is a major impediment to efforts to study brain function including behaviors such as torpor and hibernation. To address this issue, we developed the PESCA (Parallel Enhancer Single Cell Assay) platform for screening of enhancers that drive cell-type-specific expression from adeno-associated viruses (AAVs) enabling genetic access to individual cell types in mice, hibernators, as well as primates.`,
+    ],
+    pubs: [
+      { authors: 'Hrvatin, S., Tzeng, C.P., Nagy, M.A., et al.', year: 2019, title: 'A scalable platform for the development of cell-type-specific viral drivers.', venue: 'eLife 8, e48089', href: 'https://doi.org/10.7554/eLife.48089' },
+      { authors: 'Nagy, M.A., Price, S., Wang, K., et al.', year: 2024, title: 'Cis-regulatory elements driving motor neuron-restricted viral payload expression within the mammalian spinal cord.', venue: 'PNAS 121 (49) e2418024121', href: 'https://doi.org/10.1073/pnas.2418024121' },
+    ],
+    img: '/images/research/cell-type-viruses.png',
+  },
+  {
+    id: 'freeze-tolerance',
+    navLabel: 'Freeze Tolerance',
+    title: 'What can tardigrades teach us about surviving freezing?',
+    body: [
+      `We explore the fascinating survival mechanisms of tardigrades, tiny water-dwelling creatures, often called "water bears". These animals are renowned for their resilience to extreme conditions, such as severe dryness, freezing temperatures, high radiation, and even the vacuum of space. One of their most remarkable abilities is cryobiosis – the capacity to survive being frozen at temperatures as low as -196°Celsius, perhaps the closest natural phenomenon to the science fiction concept of "suspended animation". We are learning from these remarkable organisms how to develop novel approaches towards human cell, tissue, and organ preservation.`,
+    ],
+    pubs: [],
+    img: '/images/research/tardigrade.png',
   },
 ];
 ---
@@ -49,23 +80,73 @@ const topics = [
       <h1>Research</h1>
     </div>
   </section>
+
   <section class="block">
     <div class="wrap">
-      {topics.map((t) => (
-        <div class="research-item">
-          <h2>{t.title}</h2>
-          <p>{t.body}</p>
-          <img src={t.img} alt={t.title} loading="lazy" />
-          {t.pubs.length > 0 && (
-            <div class="pub-line">
-              <strong>{t.pubs.length > 1 ? 'Relevant Publications' : 'Relevant Publication'}</strong>
-              {t.pubs.map((p) => (
-                <div><a href={p.href} target="_blank" rel="noopener">{p.label}</a></div>
-              ))}
-            </div>
-          )}
+      <div class="tabs" id="research-tabs">
+        <div class="tab-nav" role="tablist" aria-label="Research areas">
+          {topics.map((t, i) => (
+            <button
+              class="tab-btn"
+              role="tab"
+              id={`tabbtn-${t.id}`}
+              data-tab={t.id}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              aria-controls={`panel-${t.id}`}
+            >
+              {t.navLabel}
+            </button>
+          ))}
         </div>
-      ))}
+
+        <div class="tab-panels">
+          {topics.map((t, i) => (
+            <section
+              class="tab-panel"
+              role="tabpanel"
+              id={`panel-${t.id}`}
+              aria-labelledby={`tabbtn-${t.id}`}
+              data-panel={t.id}
+              hidden={i !== 0}
+            >
+              {t.title && <h3>{t.title}</h3>}
+              {t.body.map((p) => <p>{p}</p>)}
+
+              {t.pubs.length > 0 && (
+                <details class="pub-toggle">
+                  <summary>Relevant Publication{t.pubs.length > 1 ? 's' : ''}</summary>
+                  <ul>
+                    {t.pubs.map((p) => (
+                      <li>
+                        {p.authors} ({p.year}). <a href={p.href} target="_blank" rel="noopener">{p.title}</a> <em>{p.venue}</em>.
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+
+              {t.img && <img src={t.img} alt={t.navLabel} loading="lazy" />}
+            </section>
+          ))}
+        </div>
+      </div>
     </div>
   </section>
+
+  <script>
+    const root = document.getElementById('research-tabs');
+    if (root) {
+      const buttons = root.querySelectorAll('.tab-btn');
+      const panels = root.querySelectorAll('.tab-panel');
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          buttons.forEach((b) => b.setAttribute('aria-selected', 'false'));
+          panels.forEach((p) => p.hidden = true);
+          btn.setAttribute('aria-selected', 'true');
+          const target = root.querySelector(`[data-panel="${btn.getAttribute('data-tab')}"]`);
+          if (target) target.hidden = false;
+        });
+      });
+    }
+  </script>
 </Base>

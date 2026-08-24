@@ -181,36 +181,73 @@ section.block h2 {
   margin-bottom: 1rem;
 }
 
-/* Research page — heading, text, image below, publication line beneath */
-.research-item {
-  max-width: 72ch;
-  margin: 0 auto 4rem;
+/* Research page — tabs, one per project */
+.tab-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 1rem;
+  margin-bottom: 2.5rem;
 }
-.research-item h2 {
-  font-size: 1.4rem;
-  margin-bottom: 0.75rem;
+.tab-btn {
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0.25rem 0;
+  border-bottom: 2px solid transparent;
 }
-.research-item img {
+.tab-btn:hover { color: var(--ink); }
+.tab-btn[aria-selected="true"] {
+  color: var(--blue-500);
+  border-bottom-color: var(--blue-500);
+}
+
+.tab-panel { max-width: 72ch; margin: 0 auto; }
+.tab-panel h3 { font-size: 1.3rem; margin-bottom: 0.75rem; }
+.tab-panel img {
   display: block;
   max-width: 100%;
   width: 420px;
-  margin: 1.5rem auto;
+  margin: 2rem auto 0;
   border-radius: 4px;
 }
-.research-item .pub-line {
-  margin-top: 1rem;
+
+.pub-toggle {
+  margin-top: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.85rem 1rem;
+}
+.pub-toggle summary {
+  cursor: pointer;
+  list-style: none;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  color: var(--blue-500);
+}
+.pub-toggle summary::-webkit-details-marker { display: none; }
+.pub-toggle summary::before {
+  content: "+ ";
+  font-weight: bold;
+}
+.pub-toggle[open] summary::before {
+  content: "− ";
+}
+.pub-toggle ul {
+  margin: 0.85rem 0 0;
+  padding-left: 1.1rem;
   font-size: 0.9rem;
   color: var(--muted);
 }
-.research-item .pub-line strong {
-  color: var(--ink);
-  font-weight: normal;
-  text-transform: uppercase;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
-  display: block;
-  margin-bottom: 0.35rem;
-}
+.pub-toggle li { margin-bottom: 0.5rem; }
+.pub-toggle li em { font-style: italic; }
 
 /* Team */
 .team-tier { margin-bottom: 3rem; }
