@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const pubs = (await getCollection('publications')).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="Publications">
+  <section class="hero">
+    <div class="wrap">
+      <h1>Selected Publications</h1>
+      <p>See our full list of publications on <a href="https://pubmed.ncbi.nlm.nih.gov/?term=hrvatin+s" target="_blank" rel="noopener">PubMed</a>.</p>
+    </div>
+  </section>
+  <section class="block">
+    <div class="wrap">
+      <ul class="pub-list">
+        {pubs.map((p) => (
+          <li>
+            <p class="pub-meta">{p.data.citationAuthors}</p>
+            <p class="pub-title">{p.data.title}</p>
+            <p class="pub-meta">
+              {p.data.journal} ({p.data.year}) &middot;
+              <a href={p.data.link} target="_blank" rel="noopener">https://doi.org/{p.data.doi}</a>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const all = await getCollection('team');
+const current = all.filter((m) => m.data.status === 'current').sort((a, b) => a.data.order - b.data.order);
+const alumni = all.filter((m) => m.data.status === 'alumni').sort((a, b) => a.data.order - b.data.order);
+
+const alumniRendered = await Promise.all(alumni.map((m) => m.render()));
+---
+<Base title="Team">
+  <section class="hero">
+    <div class="wrap">
+      <h1>Team</h1>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>Current Members</h2>
+      <div class="team-grid">
+        {current.map((m) => (
+          <div class="team-card">
+            {m.data.photo && <img src={m.data.photo} alt={m.data.name} loading="lazy" />}
+            <h3>{m.data.name}</h3>
+            <p class="role">{m.data.role}</p>
+            {m.data.email && <a href={`mailto:${m.data.email}`}>{m.data.email}</a>}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>Alumni</h2>
+      <ul class="alumni-list">
+        {alumni.map((m, i) => {
+          const { Content } = alumniRendered[i];
+          return (
+            <li>
+              <strong>{m.data.name}</strong> — <span class="role">{m.data.role}</span>
+              <div><Content /></div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+</Base>

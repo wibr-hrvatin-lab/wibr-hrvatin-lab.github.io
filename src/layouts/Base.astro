@@ -1,0 +1,56 @@
+---
+const { title = 'Hrvatin Lab' } = Astro.props;
+const nav = [
+  { href: '/', label: 'Home' },
+  { href: '/research/', label: 'Research' },
+  { href: '/team/', label: 'Team' },
+  { href: '/news/', label: 'News' },
+  { href: '/publications/', label: 'Publications' },
+  { href: '/contact/', label: 'Contact' },
+];
+const currentPath = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} | Hrvatin Lab</title>
+    <meta name="description" content="Hrvatin Lab at Whitehead Institute — studying the biology of torpor and hibernation." />
+    <link rel="stylesheet" href="/global.css" />
+    <script defer src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="/">
+          <span class="brand-title">Hrvatin Lab</span>
+          <span class="brand-sub">Whitehead Institute for Biomedical Research</span>
+        </a>
+        <nav aria-label="Main navigation">
+          <ul>
+            {nav.map((item) => (
+              <li>
+                <a href={item.href} aria-current={currentPath === item.href ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>Hrvatin Lab · Whitehead Institute for Biomedical Research</p>
+        <p>455 Main Street, Cambridge, MA 02142-1479</p>
+        <p>&copy; {new Date().getFullYear()} Hrvatin Lab</p>
+      </div>
+    </footer>
+  </body>
+</html>
