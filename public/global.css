@@ -220,6 +220,7 @@ h2.alumni-heading {
   color: var(--blue-500);
   text-transform: uppercase;
   letter-spacing: 0.06em;
+  font-weight: 500;
 }
 
 /* Research page — overview up top, then alternating text/image rows */
@@ -276,6 +277,7 @@ h2.alumni-heading {
   text-transform: uppercase;
   font-size: 1.15rem;
   letter-spacing: 0.06em;
+  font-weight: 500;
   color: var(--blue-500);
   margin-bottom: 1.5rem;
   text-align: center;
