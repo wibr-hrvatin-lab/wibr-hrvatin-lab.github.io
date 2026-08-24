@@ -1,5 +1,5 @@
 ---
-const { title = 'Hrvatin Lab', transparentHeader = false } = Astro.props;
+const { title = 'Hrvatin Lab', transparentHeader = false, hideFooter = false } = Astro.props;
 const nav = [
   { href: '/research/', label: 'Research' },
   { href: '/team/', label: 'Team' },
@@ -44,12 +44,14 @@ const currentPath = Astro.url.pathname;
       <slot />
     </main>
 
-    <footer class="site-footer">
-      <div class="wrap">
-        <p>Hrvatin Lab · Whitehead Institute for Biomedical Research</p>
-        <p>455 Main Street, Cambridge, MA 02142-1479</p>
-        <p>&copy; {new Date().getFullYear()} Hrvatin Lab</p>
-      </div>
-    </footer>
+    {!hideFooter && (
+      <footer class="site-footer">
+        <div class="wrap">
+          <p>Hrvatin Lab · Whitehead Institute for Biomedical Research</p>
+          <p>455 Main Street, Cambridge, MA 02142-1479</p>
+          <p>&copy; {new Date().getFullYear()} Hrvatin Lab</p>
+        </div>
+      </footer>
+    )}
   </body>
 </html>
