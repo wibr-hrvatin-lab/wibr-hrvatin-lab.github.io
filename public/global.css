@@ -146,7 +146,7 @@ h1, h2, h3,
   background-position: center;
 }
 .hero-landing h1 {
-  font-size: 2.75rem;
+  font-size: 4rem;
   letter-spacing: 0.06em;
   margin: 0 0 0.5rem;
   text-transform: uppercase;
@@ -155,10 +155,6 @@ h1, h2, h3,
   margin: 0.15rem 0;
   font-size: 1.05rem;
   color: #e7e9f7;
-}
-.hero-landing p.hero-org.dept {
-  color: #c3c8e8;
-  font-size: 0.95rem;
 }
 .hero-button {
   display: inline-block;
@@ -218,6 +214,13 @@ section.block h2::before,
   background: var(--gradient-thermal);
   margin-bottom: 0.75rem;
 }
+section.block h2.alumni-heading::before { content: none; }
+h2.alumni-heading {
+  text-align: center;
+  color: var(--blue-500);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
 
 /* Research page — overview up top, then alternating text/image rows */
 .research-overview {
@@ -243,7 +246,6 @@ section.block h2::before,
   width: 100%;
   border-radius: 4px;
   display: block;
-  box-shadow: var(--shadow-card);
 }
 .topic-pub {
   margin-top: 1.25rem;
@@ -268,12 +270,22 @@ section.block h2::before,
 /* Team */
 .team-tier { margin-bottom: 3.5rem; }
 .team-tier .tier-label {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
   text-transform: uppercase;
   font-size: 1.15rem;
   letter-spacing: 0.06em;
   color: var(--blue-500);
   margin-bottom: 1.5rem;
   text-align: center;
+}
+.team-tier .tier-label::before,
+.team-tier .tier-label::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: var(--blue-500);
 }
 .team-grid {
   display: grid;
