@@ -1,4 +1,6 @@
 ---
+import DevPhotoEditor from '../components/DevPhotoEditor.astro';
+
 const { title = 'Hrvatin Lab', transparentHeader = false, hideFooter = false } = Astro.props;
 const nav = [
   { href: '/research/', label: 'Research' },
@@ -56,5 +58,6 @@ const currentPath = Astro.url.pathname;
         </div>
       </footer>
     )}
+    <DevPhotoEditor />
   </body>
 </html>

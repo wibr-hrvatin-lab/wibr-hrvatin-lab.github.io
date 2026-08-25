@@ -15,7 +15,19 @@ const posts = (await getCollection('news')).sort((a, b) => b.data.date - a.data.
       <div class="news-grid">
         {posts.map((post) => (
           <div class="news-card">
-            {post.data.images[0] && <img src={post.data.images[0]} alt="" loading="lazy" />}
+            {post.data.images[0] && (
+              <div
+                class="news-thumb"
+                data-photo-editable
+                data-content-type="news"
+                data-slug={post.slug}
+                data-field="0"
+                data-position={post.data.images[0].position}
+                data-zoom={post.data.images[0].zoom}
+              >
+                <img src={post.data.images[0].src} alt="" loading="lazy" />
+              </div>
+            )}
             <time datetime={post.data.date.toISOString()}>
               {post.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
             </time>

@@ -346,14 +346,19 @@ h2.alumni-heading {
   grid-template-columns: repeat(3, 1fr);
   gap: 2.5rem 2rem;
 }
-.news-card img {
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
+.news-card .news-thumb {
+  position: relative;
+  display: block;
+  overflow: hidden;
   border-radius: 4px;
   margin-bottom: 0.75rem;
   box-shadow: var(--shadow-card);
   transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+.news-card .news-thumb img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
 }
 .news-card:hover img {
   box-shadow: var(--shadow-card-hover);

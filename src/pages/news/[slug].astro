@@ -25,7 +25,7 @@ const { Content } = await post.render();
   </section>
   <section class="block">
     <div class="wrap">
-      {post.data.images.map((img) => <img src={img} alt="" loading="lazy" style="max-width: 100%; border-radius: 4px; margin-bottom: 1rem;" />)}
+      {post.data.images.map((img) => <img src={img.src} alt="" loading="lazy" style="max-width: 100%; border-radius: 4px; margin-bottom: 1rem;" />)}
       <Content />
     </div>
   </section>

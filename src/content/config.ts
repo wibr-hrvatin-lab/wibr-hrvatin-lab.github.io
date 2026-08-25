@@ -7,6 +7,8 @@ const team = defineCollection({
     role: z.string(),
     email: z.string().optional(),
     photo: z.string().optional(),
+    photoPosition: z.string().default('50% 50%'),
+    photoZoom: z.number().default(1),
     photo2: z.string().optional(),
     status: z.enum(['current', 'alumni']),
     tier: z.enum(['leadership', 'postdoc', 'grad-student', 'research-tech', 'urop']).optional(),
@@ -15,12 +17,25 @@ const team = defineCollection({
   }),
 });
 
+// A news image is normally just a path string. Once repositioned via the
+// dev-only photo editor (see src/components/DevPhotoEditor.astro), it becomes
+// an object carrying the crop alongside the path — this preprocess keeps
+// older posts with plain string entries working unchanged.
+const newsImage = z.preprocess(
+  (val) => (typeof val === 'string' ? { src: val } : val),
+  z.object({
+    src: z.string(),
+    position: z.string().default('50% 50%'),
+    zoom: z.number().default(1),
+  })
+);
+
 const news = defineCollection({
   type: 'content',
   schema: z.object({
     title: z.string(),
     date: z.date(),
-    images: z.array(z.string()).default([]),
+    images: z.array(newsImage).default([]),
   }),
 });
 

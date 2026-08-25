@@ -34,7 +34,15 @@ const tierGroups = TIERS.map((t) => ({
           <div class="team-grid">
             {group.members.map((m) => (
               <div class="team-card">
-                <div class="photo-flip">
+                <div
+                  class="photo-flip"
+                  data-photo-editable
+                  data-content-type="team"
+                  data-slug={m.slug}
+                  data-field="photo"
+                  data-position={m.data.photoPosition}
+                  data-zoom={m.data.photoZoom}
+                >
                   {m.data.photo && <img class="photo-1" src={m.data.photo} alt={m.data.name} loading="lazy" />}
                   {m.data.photo2 && <img class="photo-2" src={m.data.photo2} alt="" loading="lazy" />}
                 </div>

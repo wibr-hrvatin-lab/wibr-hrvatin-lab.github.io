@@ -1,0 +1,207 @@
+---
+// Only ever rendered by `npm run dev` (import.meta.env.DEV is statically false
+// during `astro build`), so none of this ships to the deployed site. It lets
+// you drag-to-reposition and zoom any photo marked with `data-photo-editable`
+// and saves the result straight into that entry's markdown frontmatter via
+// the dev-only endpoint registered in integrations/dev-photo-editor.mjs.
+const isDev = import.meta.env.DEV;
+---
+{isDev && (
+  <>
+    <style>
+      [data-photo-editable] {
+        cursor: grab;
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+        transition: outline-color 0.15s ease;
+      }
+      [data-photo-editable]:hover {
+        outline-color: #ffb703;
+      }
+      [data-photo-editable].is-dragging {
+        cursor: grabbing;
+      }
+      .dev-photo-toolbar {
+        position: absolute;
+        top: 50%;
+        left: 10%;
+        right: 10%;
+        transform: translateY(-50%);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 8px;
+        background: rgba(5, 8, 43, 0.72);
+        border-radius: 999px;
+        opacity: 0;
+        transition: opacity 0.15s ease;
+        pointer-events: none;
+        z-index: 5;
+      }
+      [data-photo-editable]:hover .dev-photo-toolbar,
+      [data-photo-editable].is-dragging .dev-photo-toolbar {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .dev-photo-toolbar input[type='range'] {
+        flex: 1;
+        height: 4px;
+        accent-color: #ffb703;
+      }
+      .dev-photo-toolbar button {
+        border: none;
+        background: transparent;
+        color: #fff;
+        font-size: 0.9rem;
+        line-height: 1;
+        cursor: pointer;
+        padding: 2px 4px;
+        flex: none;
+      }
+      .dev-photo-status {
+        font-size: 0.65rem;
+        color: #fff;
+        white-space: nowrap;
+        flex: none;
+      }
+    </style>
+    <script>
+      function initDevPhotoEditor() {
+        const editables = document.querySelectorAll('[data-photo-editable]');
+        editables.forEach((el) => {
+          if (el.dataset.devPhotoInit) return;
+          el.dataset.devPhotoInit = 'true';
+
+          const img = el.querySelector('img');
+          if (!img) return;
+
+          let position = (el.dataset.position || '50% 50%')
+            .split(' ')
+            .map((v) => parseFloat(v));
+          let zoom = parseFloat(el.dataset.zoom || '1');
+          if (position.length !== 2 || position.some((n) => Number.isNaN(n))) position = [50, 50];
+          if (Number.isNaN(zoom)) zoom = 1;
+
+          const applyStyle = () => {
+            img.style.objectPosition = `${position[0]}% ${position[1]}%`;
+            img.style.transform = `scale(${zoom})`;
+          };
+          applyStyle();
+
+          const toolbar = document.createElement('div');
+          toolbar.className = 'dev-photo-toolbar';
+
+          const slider = document.createElement('input');
+          slider.type = 'range';
+          slider.min = '1';
+          slider.max = '2.5';
+          slider.step = '0.05';
+          slider.value = String(zoom);
+          slider.title = 'Zoom / crop';
+
+          const resetBtn = document.createElement('button');
+          resetBtn.type = 'button';
+          resetBtn.textContent = '↺';
+          resetBtn.title = 'Reset position and zoom';
+
+          const status = document.createElement('span');
+          status.className = 'dev-photo-status';
+
+          toolbar.append(slider, resetBtn, status);
+          el.appendChild(toolbar);
+
+          let statusHideTimer = null;
+          const showStatus = (text, holdMs) => {
+            status.textContent = text;
+            clearTimeout(statusHideTimer);
+            if (holdMs) {
+              statusHideTimer = setTimeout(() => {
+                status.textContent = '';
+              }, holdMs);
+            }
+          };
+
+          let saveTimer = null;
+          const scheduleSave = () => {
+            showStatus('saving…');
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(async () => {
+              try {
+                const res = await fetch('/__editor/save-photo', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    contentType: el.dataset.contentType,
+                    slug: el.dataset.slug,
+                    field: el.dataset.field,
+                    position: `${position[0]}% ${position[1]}%`,
+                    zoom,
+                  }),
+                });
+                if (!res.ok) throw new Error(await res.text());
+                showStatus('saved', 1200);
+              } catch (err) {
+                console.error('dev photo editor: save failed', err);
+                showStatus('save failed', 2500);
+              }
+            }, 350);
+          };
+
+          slider.addEventListener('input', () => {
+            zoom = parseFloat(slider.value);
+            applyStyle();
+          });
+          slider.addEventListener('change', scheduleSave);
+          slider.addEventListener('pointerdown', (e) => e.stopPropagation());
+
+          resetBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            position = [50, 50];
+            zoom = 1;
+            slider.value = '1';
+            applyStyle();
+            scheduleSave();
+          });
+
+          let dragging = false;
+          let startX = 0;
+          let startY = 0;
+          let startPos = position;
+
+          img.addEventListener('pointerdown', (e) => {
+            dragging = true;
+            startX = e.clientX;
+            startY = e.clientY;
+            startPos = [...position];
+            el.classList.add('is-dragging');
+            img.setPointerCapture?.(e.pointerId);
+          });
+          window.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            const rect = el.getBoundingClientRect();
+            const dxPct = ((e.clientX - startX) / rect.width) * 100;
+            const dyPct = ((e.clientY - startY) / rect.height) * 100;
+            position = [
+              Math.min(100, Math.max(0, startPos[0] - dxPct)),
+              Math.min(100, Math.max(0, startPos[1] - dyPct)),
+            ];
+            applyStyle();
+          });
+          window.addEventListener('pointerup', () => {
+            if (!dragging) return;
+            dragging = false;
+            el.classList.remove('is-dragging');
+            scheduleSave();
+          });
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initDevPhotoEditor);
+      } else {
+        initDevPhotoEditor();
+      }
+      document.addEventListener('astro:page-load', initDevPhotoEditor);
+    </script>
+  </>
+)}
