@@ -98,17 +98,3 @@ Requires Node.js 18+ (install from [nodejs.org](https://nodejs.org/) or via
    requires Whitehead/MIT IT to update DNS, since it's a `wi.mit.edu`
    subdomain not in your control.
 5. Keep the WordPress site live until the new one is verified end-to-end.
-
-## Content provenance
-
-Text, team roster, publications, and images were pulled directly from the
-live site on 2026-08-24. A few things were simplified in the port:
-
-- The old site is a single scrolling page with anchor links; this rebuild
-  uses separate pages per section (Research / Team / News / Publications /
-  Contact) for clearer navigation.
-- Each news post kept only its first photo (the originals often had 2-4);
-  add more via the `images` list in that post's frontmatter or through the
-  CMS.
-- Sumiko Williams' listed email was corrected to `swilliam@wi.mit.edu`
-  (a parsing artifact briefly picked up an unrelated address during import).
