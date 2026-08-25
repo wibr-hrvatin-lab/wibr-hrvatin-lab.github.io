@@ -36,16 +36,6 @@ This repo is private, so there are two things to sort out before `npm install`
 works: getting access, and authenticating as yourself. No shared password or
 API key is involved — each person uses their own GitHub account.
 
-### 1. Get read access to the repo
-
-Ask Juliana to add you as a collaborator on
-[wibr-hrvatin-lab/lab-website-test](https://github.com/wibr-hrvatin-lab/lab-website-test)
-with the **Read** role (Settings → Collaborators and teams → Add people →
-role: Read). Read access lets you clone and pull updates but not push — so
-everyone can preview the site locally without risk of overwriting someone
-else's changes. If you need to contribute changes, open a pull request from
-your own fork instead.
-
 ### 1. Set up GitHub authentication on your machine
 
 Pick one of these two. If you're not sure, use SSH — it's set up once and
