@@ -86,13 +86,17 @@ Requires Node.js 18+ (install from [nodejs.org](https://nodejs.org/) or via
   `src/content/`, or use the Decap CMS admin UI at `/admin/` once deployed
   (see below) — it gives a form-based editor that commits changes to git for
   you.
-- **Photo cropping**: while running `npm run dev`, hovering a team photo or
-  news thumbnail shows a drag-to-reposition and zoom control. It saves
-  straight into that entry's frontmatter (`photoPosition`/`photoZoom` for
-  team, per-image `position`/`zoom` for news) — this only exists in the dev
-  server (see `integrations/dev-photo-editor.mjs`), never in the deployed
-  site, but it does mean anyone running the site locally will see it. It
-  edits your local files only; commit and push if you want to keep a change.
+- **Photo cropping**: while running `npm run dev`, an "Edit photo" button
+  appears under each team photo and news thumbnail. It opens the full,
+  uncropped photo (both photo 1 and the hover-flip photo 2 for team members)
+  in a crop tool — drag the photo to recenter it, drag the crop box's corner
+  to resize/zoom, then Save. That writes straight into the entry's frontmatter
+  (`photoPosition`/`photoZoom`, and `photo2Position`/`photo2Zoom` for the
+  second team photo; per-image `position`/`zoom` for news) — this only exists
+  in the dev server (see `integrations/dev-photo-editor.mjs`), never in the
+  deployed site, but it does mean anyone running the site locally will see
+  the button. It edits your local files only; commit and push to keep a
+  change.
 - **Research page**: content is inline in `src/pages/research.astro` since it
   changes rarely; edit the `topics` array directly.
 

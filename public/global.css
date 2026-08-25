@@ -435,3 +435,75 @@ h2.alumni-heading {
   font-size: 0.85rem;
 }
 .site-footer p { margin: 0.2rem 0; }
+
+/* Dev-only photo editor (npm run dev only — see src/components/DevPhotoEditor.astro) */
+.dev-edit-photo-btn {
+  display: block;
+  margin: 0 auto 0.6rem;
+  font-size: 0.7rem;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.dev-edit-photo-btn:hover {
+  border-color: var(--blue-500);
+  color: var(--blue-500);
+}
+#dev-crop-modal {
+  width: min(900px, 92vw);
+  max-width: 900px;
+  max-height: 85vh;
+  overflow-y: auto;
+  border: none;
+  border-radius: 8px;
+  padding: 1.25rem;
+  background: var(--bg);
+  color: var(--ink);
+}
+#dev-crop-modal::backdrop {
+  background: rgba(5, 8, 43, 0.55);
+}
+.dev-crop-panes {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+.dev-crop-pane-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin: 0 0 0.4rem;
+}
+.dev-crop-image-wrap {
+  width: min(320px, 100%);
+}
+.dev-crop-image-wrap img {
+  display: block;
+  max-width: 100%;
+}
+.dev-crop-status {
+  min-height: 1.2em;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.dev-crop-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.dev-crop-actions button {
+  padding: 0.4rem 0.9rem;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+}
+#dev-crop-save {
+  background: var(--blue-500);
+  color: #fff;
+  border-color: transparent;
+}

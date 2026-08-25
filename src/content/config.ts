@@ -10,6 +10,8 @@ const team = defineCollection({
     photoPosition: z.string().default('50% 50%'),
     photoZoom: z.number().default(1),
     photo2: z.string().optional(),
+    photo2Position: z.string().default('50% 50%'),
+    photo2Zoom: z.number().default(1),
     status: z.enum(['current', 'alumni']),
     tier: z.enum(['leadership', 'postdoc', 'grad-student', 'research-tech', 'urop']).optional(),
     order: z.number().default(100),

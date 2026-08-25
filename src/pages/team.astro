@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 
+const isDev = import.meta.env.DEV;
 const all = await getCollection('team');
 const current = all.filter((m) => m.data.status === 'current');
 const alumni = all.filter((m) => m.data.status === 'alumni').sort((a, b) => {
@@ -33,19 +34,50 @@ const tierGroups = TIERS.map((t) => ({
           {group.label && <p class="tier-label">{group.label}</p>}
           <div class="team-grid">
             {group.members.map((m) => (
-              <div class="team-card">
-                <div
-                  class="photo-flip"
-                  data-photo-editable
-                  data-content-type="team"
-                  data-slug={m.slug}
-                  data-field="photo"
-                  data-position={m.data.photoPosition}
-                  data-zoom={m.data.photoZoom}
-                >
-                  {m.data.photo && <img class="photo-1" src={m.data.photo} alt={m.data.name} loading="lazy" />}
-                  {m.data.photo2 && <img class="photo-2" src={m.data.photo2} alt="" loading="lazy" />}
+              <div class="team-card" data-photo-card>
+                <div class="photo-flip">
+                  {m.data.photo && (
+                    <img
+                      class="photo-1"
+                      data-photo-slot="photo"
+                      src={m.data.photo}
+                      alt={m.data.name}
+                      loading="lazy"
+                      style={`object-position: ${m.data.photoPosition}; transform: scale(${m.data.photoZoom})`}
+                    />
+                  )}
+                  {m.data.photo2 && (
+                    <img
+                      class="photo-2"
+                      data-photo-slot="photo2"
+                      src={m.data.photo2}
+                      alt=""
+                      loading="lazy"
+                      style={`object-position: ${m.data.photo2Position}; transform: scale(${m.data.photo2Zoom})`}
+                    />
+                  )}
                 </div>
+                {isDev && m.data.photo && (
+                  <button
+                    type="button"
+                    class="dev-edit-photo-btn"
+                    data-edit-photo-trigger
+                    data-content-type="team"
+                    data-slug={m.slug}
+                    data-field1="photo"
+                    data-src1={m.data.photo}
+                    data-position1={m.data.photoPosition}
+                    data-zoom1={m.data.photoZoom}
+                    data-live-selector1='[data-photo-slot="photo"]'
+                    data-field2={m.data.photo2 ? 'photo2' : ''}
+                    data-src2={m.data.photo2 ?? ''}
+                    data-position2={m.data.photo2Position}
+                    data-zoom2={m.data.photo2Zoom}
+                    data-live-selector2='[data-photo-slot="photo2"]'
+                  >
+                    Edit photo
+                  </button>
+                )}
                 <h3>{m.data.name}</h3>
                 <p class="role">{m.data.role}</p>
                 {m.data.email && <a href={`mailto:${m.data.email}`}>{m.data.email}</a>}
