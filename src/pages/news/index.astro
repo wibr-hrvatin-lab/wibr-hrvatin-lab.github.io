@@ -2,7 +2,6 @@
 import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 
-const isDev = import.meta.env.DEV;
 const RECENT_COUNT = 6;
 const posts = (await getCollection('news')).sort((a, b) => b.data.date - a.data.date).slice(0, RECENT_COUNT);
 ---
@@ -11,33 +10,16 @@ const posts = (await getCollection('news')).sort((a, b) => b.data.date - a.data.
     <div class="wrap">
       <div class="news-grid">
         {posts.map((post) => (
-          <div class="news-card" data-photo-card>
+          <div class="news-card">
             {post.data.images[0] && (
               <div class="news-thumb">
                 <img
-                  data-photo-slot="0"
                   src={post.data.images[0].src}
                   alt=""
                   loading="lazy"
                   style={`object-position: ${post.data.images[0].position}; transform: scale(${post.data.images[0].zoom})`}
                 />
               </div>
-            )}
-            {isDev && post.data.images[0] && (
-              <button
-                type="button"
-                class="dev-edit-photo-btn"
-                data-edit-photo-trigger
-                data-content-type="news"
-                data-slug={post.slug}
-                data-field1="0"
-                data-src1={post.data.images[0].src}
-                data-position1={post.data.images[0].position}
-                data-zoom1={post.data.images[0].zoom}
-                data-live-selector1='[data-photo-slot="0"]'
-              >
-                Edit photo
-              </button>
             )}
             <time datetime={post.data.date.toISOString()}>
               {post.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
