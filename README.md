@@ -38,7 +38,7 @@ API key is involved — each person uses their own GitHub account.
 
 ### 1. Get read access to the repo
 
-Ask Juliana (jfox@wi.mit.edu) to add you as a collaborator on
+Ask Juliana to add you as a collaborator on
 [wibr-hrvatin-lab/lab-website-test](https://github.com/wibr-hrvatin-lab/lab-website-test)
 with the **Read** role (Settings → Collaborators and teams → Add people →
 role: Read). Read access lets you clone and pull updates but not push — so
@@ -46,7 +46,7 @@ everyone can preview the site locally without risk of overwriting someone
 else's changes. If you need to contribute changes, open a pull request from
 your own fork instead.
 
-### 2. Set up GitHub authentication on your machine
+### 1. Set up GitHub authentication on your machine
 
 Pick one of these two. If you're not sure, use SSH — it's set up once and
 then you never have to think about it again.
@@ -76,14 +76,16 @@ then you never have to think about it again.
 4. Use the HTTPS clone URL in step 3 below instead of the SSH one:
    `https://github.com/wibr-hrvatin-lab/lab-website-test.git`
 
-### 3. Clone, install, and run
+### 2. Clone, install, and run
 
 ```
 git clone git@github.com:wibr-hrvatin-lab/lab-website-test.git
 cd lab-website-test
 npm install
-npm run dev       # http://localhost:4321
+npm run dev       # use the link http://localhost:4321 in your browser
 ```
+
+All members of wibr-hrvatin-lab **should** have read access to all repos in the organization; however, if git clone doesn't work, it may be that you don't have read access. Let me know and I can give you read access. 
 
 Requires Node.js 18+ (install from [nodejs.org](https://nodejs.org/) or via
 `nvm` if you don't already have it).
