@@ -30,17 +30,52 @@ Team members, news posts, and publications are Astro "content collections" —
 schemas are enforced in `src/content/config.ts`, so a malformed entry fails
 the build instead of breaking the page silently.
 
-## Local development
+## Running this locally (for other lab members)
 
-Requires Node.js 18+ (not available on this machine — install on your laptop,
-or ask me to set up a user-space Node here via nvm).
+This repo is private, so there are two things to sort out before `npm install`
+works: getting access, and authenticating as yourself. No shared password or
+API key is involved — each person uses their own GitHub account.
+
+### 1. Get read access to the repo
+
+Ask Juliana (jfox@wi.mit.edu) to add you as a collaborator on
+[wibr-hrvatin-lab/lab-website-test](https://github.com/wibr-hrvatin-lab/lab-website-test)
+with the **Read** role (Settings → Collaborators and teams → Add people →
+role: Read). Read access lets you clone and pull updates but not push — so
+everyone can preview the site locally without risk of overwriting someone
+else's changes. If you need to contribute changes, open a pull request from
+your own fork instead.
+
+### 2. Set up GitHub authentication on your machine
+
+- **SSH (recommended)**
+  ```
+  ssh-keygen -t ed25519 -C "you@wi.mit.edu"   # skip if you already have a key
+  ```
+  Add the contents of the resulting `.pub` file to your own GitHub account
+  under Settings → SSH and GPG keys → New SSH key. Then verify with:
+  ```
+  ssh -T git@github.com
+  ```
+- **HTTPS + personal access token (alternative)**
+  Generate a fine-grained token at
+  [github.com/settings/tokens](https://github.com/settings/tokens) scoped
+  only to this repo with "Contents: Read-only" permission, then use it as the
+  password when Git prompts for one on clone/pull.
+
+### 3. Clone, install, and run
 
 ```
+git clone git@github.com:wibr-hrvatin-lab/lab-website-test.git
+cd lab-website-test
 npm install
 npm run dev       # http://localhost:4321
 npm run build     # outputs to dist/
 npm run preview   # serve the production build locally
 ```
+
+Requires Node.js 18+ (install from [nodejs.org](https://nodejs.org/) or via
+`nvm` if you don't already have it).
 
 ## Editing content without touching code
 
