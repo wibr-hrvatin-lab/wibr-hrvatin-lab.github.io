@@ -48,20 +48,33 @@ your own fork instead.
 
 ### 2. Set up GitHub authentication on your machine
 
-- **SSH (recommended)**
-  ```
-  ssh-keygen -t ed25519 -C "you@wi.mit.edu"   # skip if you already have a key
-  ```
-  Add the contents of the resulting `.pub` file to your own GitHub account
-  under Settings → SSH and GPG keys → New SSH key. Then verify with:
-  ```
-  ssh -T git@github.com
-  ```
-- **HTTPS + personal access token (alternative)**
-  Generate a fine-grained token at
-  [github.com/settings/tokens](https://github.com/settings/tokens) scoped
-  only to this repo with "Contents: Read-only" permission, then use it as the
-  password when Git prompts for one on clone/pull.
+Pick one of these two. If you're not sure, use SSH — it's set up once and
+then you never have to think about it again.
+
+**Option A: SSH key (recommended)**
+
+1. Check whether you already have a key: `ls ~/.ssh/id_ed25519.pub`. If that
+   file exists, skip to step 3.
+2. Generate one: `ssh-keygen -t ed25519 -C "you@wi.mit.edu"` and press enter
+   through the prompts to accept the defaults.
+3. Copy its contents: `cat ~/.ssh/id_ed25519.pub`.
+4. On GitHub: Settings (click your profile photo, top right) → SSH and GPG
+   keys → New SSH key → paste it in → Add SSH key.
+5. Confirm it worked: `ssh -T git@github.com` should print a message
+   confirming you're authenticated.
+
+**Option B: HTTPS with a personal access token**
+
+1. On GitHub: Settings → Developer settings → Personal access tokens →
+   Fine-grained tokens → Generate new token.
+2. Under "Repository access," select this repo only. Under "Permissions,"
+   set Contents to Read-only. Generate the token and copy it somewhere safe
+   — GitHub only shows it once.
+3. When you clone or pull over HTTPS and Git asks for a username and
+   password, enter your GitHub username and paste the token as the
+   password (not your GitHub account password).
+4. Use the HTTPS clone URL in step 3 below instead of the SSH one:
+   `https://github.com/wibr-hrvatin-lab/lab-website-test.git`
 
 ### 3. Clone, install, and run
 
@@ -70,8 +83,6 @@ git clone git@github.com:wibr-hrvatin-lab/lab-website-test.git
 cd lab-website-test
 npm install
 npm run dev       # http://localhost:4321
-npm run build     # outputs to dist/
-npm run preview   # serve the production build locally
 ```
 
 Requires Node.js 18+ (install from [nodejs.org](https://nodejs.org/) or via
