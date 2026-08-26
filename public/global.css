@@ -235,7 +235,8 @@ h2.social-heading {
   display: grid;
   grid-template-columns: 2fr 1fr;
   gap: 2.5rem;
-  align-items: start;
+  /* image sits centered against the whole text block, not pinned to the heading */
+  align-items: center;
   margin-bottom: 3.5rem;
 }
 .topic-row:last-child { margin-bottom: 0; }
