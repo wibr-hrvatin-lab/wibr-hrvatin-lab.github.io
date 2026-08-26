@@ -2,6 +2,8 @@
 import Base from '../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 
+const isDev = import.meta.env.DEV;
+
 const all = await getCollection('team');
 const current = all.filter((m) => m.data.status === 'current');
 const alumni = all.filter((m) => m.data.status === 'alumni').sort((a, b) => {
@@ -35,11 +37,12 @@ const tierGroups = TIERS.map((t) => ({
           {group.label && <p class="tier-label">{group.label}</p>}
           <div class="team-grid">
             {group.members.map((m) => (
-              <div class="team-card">
+              <div class="team-card" data-photo-card>
                 <div class="photo-flip">
                   {m.data.photo && (
                     <img
                       class="photo-1"
+                      data-photo-slot="photo"
                       src={m.data.photo}
                       alt={m.data.name}
                       loading="lazy"
@@ -49,6 +52,7 @@ const tierGroups = TIERS.map((t) => ({
                   {m.data.photo2 && (
                     <img
                       class="photo-2"
+                      data-photo-slot="photo2"
                       src={m.data.photo2}
                       alt=""
                       loading="lazy"
@@ -56,6 +60,30 @@ const tierGroups = TIERS.map((t) => ({
                     />
                   )}
                 </div>
+                {isDev && m.data.photo && (
+                  <button
+                    type="button"
+                    class="dev-edit-photo-btn"
+                    data-edit-photo-trigger
+                    data-content-type="team"
+                    data-slug={m.slug}
+                    data-aspect="1"
+                    data-label1="Primary photo"
+                    data-field1="photo"
+                    data-src1={m.data.photo}
+                    data-position1={m.data.photoPosition}
+                    data-zoom1={m.data.photoZoom}
+                    data-live-selector1='[data-photo-slot="photo"]'
+                    data-label2="Hover photo"
+                    data-field2="photo2"
+                    data-src2={m.data.photo2}
+                    data-position2={m.data.photo2Position}
+                    data-zoom2={m.data.photo2Zoom}
+                    data-live-selector2='[data-photo-slot="photo2"]'
+                  >
+                    Edit photo
+                  </button>
+                )}
                 <h3>{m.data.name}</h3>
                 <p class="role">{m.data.role}</p>
                 {m.data.email && <a href={`mailto:${m.data.email}`}>{m.data.email}</a>}
@@ -74,9 +102,32 @@ const tierGroups = TIERS.map((t) => ({
         <div class="carousel" data-carousel>
           <div class="carousel-track">
             {social.map((s, i) => (
-              <figure class:list={["carousel-slide", { "is-active": i === 0 }]}>
-                <img src={s.data.image} alt={s.data.caption ?? ''} loading={i === 0 ? 'eager' : 'lazy'} />
+              <figure class:list={["carousel-slide", { "is-active": i === 0 }]} data-photo-card>
+                <img
+                  data-photo-slot="image"
+                  src={s.data.image}
+                  alt={s.data.caption ?? ''}
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  style={`object-position: ${s.data.position}; transform: scale(${s.data.zoom})`}
+                />
                 {s.data.caption && <figcaption>{s.data.caption}</figcaption>}
+                {isDev && (
+                  <button
+                    type="button"
+                    class="dev-edit-photo-btn"
+                    data-edit-photo-trigger
+                    data-content-type="social"
+                    data-slug={s.slug}
+                    data-aspect="1.5"
+                    data-field1="image"
+                    data-src1={s.data.image}
+                    data-position1={s.data.position}
+                    data-zoom1={s.data.zoom}
+                    data-live-selector1='[data-photo-slot="image"]'
+                  >
+                    Edit photo
+                  </button>
+                )}
               </figure>
             ))}
           </div>

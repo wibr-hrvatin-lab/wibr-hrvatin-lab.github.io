@@ -86,18 +86,23 @@ Requires Node.js 18+ (install from [nodejs.org](https://nodejs.org/) or via
   `src/content/`, or use the Decap CMS admin UI at `/admin/` once deployed
   (see below) — it gives a form-based editor that commits changes to git for
   you.
-- **Photo cropping/centering**: each team member's file in
-  `src/content/team/*.md` has `photoPosition` (e.g. `"50% 50%"`, meaning
-  which point of the photo is centered in the circle) and `photoZoom` (`1` =
-  no zoom, `1.3` = 30% closer); `photo2Position`/`photo2Zoom` control the
-  hover-flip second photo the same way. News posts' `images` list in
-  `src/content/news/*.md` can hold either a plain path string, or
-  `{src: "...", position: "50% 50%", zoom: 1}` for the same control over that
-  thumbnail. Edit the numbers, save, and `npm run dev` reloads the page so you
-  can see the result immediately — it's trial and error, but usually only
-  takes a couple of tries. If you'd rather not deal with the percentages at
-  all, just crop the photo yourself (any image editor, or even Preview/Photos)
-  and send me the cropped file — I'll swap it in directly.
+- **Photo cropping/centering**: run `npm run dev` and an **Edit photo** button
+  appears under every team photo and news thumbnail, and on each social
+  carousel photo. It opens the full original picture with a crop window you
+  drag and resize (powered by [Cropper.js](https://fengyuanchen.github.io/cropperjs/));
+  Save writes the crop straight back into the Markdown file and updates the
+  page behind the dialog. The button only exists in `npm run dev` — it is
+  compiled out of the deployed site, which has no way to write to your files.
+
+  Under the hood it is just two frontmatter values you can also edit by hand:
+  `photoPosition` (e.g. `"50% 50%"`, which point of the photo sits at the
+  center of the circle) and `photoZoom` (`1` = no zoom, `1.3` = 30% closer),
+  with `photo2Position`/`photo2Zoom` for the hover-flip photo. News posts'
+  `images` list holds either a plain path string or
+  `{src: "...", position: "50% 50%", zoom: 1}`; social photos use top-level
+  `position`/`zoom`. If you'd rather not deal with any of this, crop the photo
+  yourself (any image editor, or even Preview/Photos) and send me the cropped
+  file — I'll swap it in directly.
 - **Research page**: content is inline in `src/pages/research.astro` since it
   changes rarely; edit the `topics` array directly.
 

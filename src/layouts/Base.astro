@@ -1,5 +1,6 @@
 ---
 import { ViewTransitions } from 'astro:transitions';
+import DevPhotoEditor from '../components/DevPhotoEditor.astro';
 
 const { title = 'Hrvatin Lab', transparentHeader = false, hideBrand = false, hideFooter = false } = Astro.props;
 const nav = [
@@ -66,5 +67,6 @@ const currentPath = Astro.url.pathname;
         </div>
       </footer>
     )}
+    <DevPhotoEditor />
   </body>
 </html>

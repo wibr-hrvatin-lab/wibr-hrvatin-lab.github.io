@@ -9,5 +9,9 @@
   },
   "dependencies": {
     "astro": "^4.15.0"
+  },
+  "devDependencies": {
+    "cropperjs": "^1.6.2",
+    "gray-matter": "^4.0.3"
   }
 }

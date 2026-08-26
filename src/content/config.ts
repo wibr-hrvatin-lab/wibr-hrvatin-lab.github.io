@@ -46,6 +46,9 @@ const social = defineCollection({
   schema: z.object({
     image: z.string(),
     caption: z.string().optional(),
+    // crop of the carousel's 3:2 frame, written by the dev photo editor
+    position: z.string().default('50% 50%'),
+    zoom: z.number().default(1),
     order: z.number().default(100),
   }),
 });
