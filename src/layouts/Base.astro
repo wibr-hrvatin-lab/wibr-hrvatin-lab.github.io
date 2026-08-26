@@ -1,4 +1,6 @@
 ---
+import { ViewTransitions } from 'astro:transitions';
+
 const { title = 'Hrvatin Lab', transparentHeader = false, hideBrand = false, hideFooter = false } = Astro.props;
 const nav = [
   { href: '/research/', label: 'Research' },
@@ -20,13 +22,15 @@ const currentPath = Astro.url.pathname;
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/global.css" />
+    {/* the header morphs between the homepage's spread-out nav and the inner-page layout */}
+    <ViewTransitions />
     <script defer src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
   </head>
   <body>
     <header class:list={["site-header", { overlay: transparentHeader }]}>
       <div class:list={["wrap", "header-inner", { "nav-only": hideBrand }]}>
         {!hideBrand && (
-          <a class="brand" href="/">
+          <a class="brand" href="/" transition:name="brand">
             <span class="brand-title">Hrvatin Lab</span>
             <span class="brand-sub">Whitehead Institute for Biomedical Research</span>
           </a>
@@ -35,7 +39,11 @@ const currentPath = Astro.url.pathname;
           <ul>
             {nav.map((item) => (
               <li>
-                <a href={item.href} aria-current={currentPath === item.href ? 'page' : undefined}>
+                <a
+                  href={item.href}
+                  aria-current={currentPath === item.href ? 'page' : undefined}
+                  transition:name={`nav-${item.href.replaceAll('/', '')}`}
+                >
                   {item.label}
                 </a>
               </li>

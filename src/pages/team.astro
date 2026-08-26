@@ -122,7 +122,12 @@ const tierGroups = TIERS.map((t) => ({
 <script>
   // Rotating social carousel: cross-fades slides, pauses while hovered.
   const INTERVAL = 5000;
-  document.querySelectorAll('[data-carousel]').forEach((carousel) => {
+  const timers = [];
+
+  const setUpCarousels = () => document.querySelectorAll('[data-carousel]').forEach((carousel) => {
+    if (carousel.dataset.ready) return; // astro:page-load also fires on first load
+    carousel.dataset.ready = 'true';
+
     const slides = [...carousel.querySelectorAll('.carousel-slide')];
     const dots = [...carousel.querySelectorAll('.dot')];
     if (slides.length < 2) return;
@@ -135,7 +140,10 @@ const tierGroups = TIERS.map((t) => ({
       slides.forEach((s, i) => s.classList.toggle('is-active', i === index));
       dots.forEach((d, i) => d.classList.toggle('is-active', i === index));
     };
-    const start = () => { timer = window.setInterval(() => show(index + 1), INTERVAL); };
+    const start = () => {
+      timer = window.setInterval(() => show(index + 1), INTERVAL);
+      timers.push(timer);
+    };
     const stop = () => window.clearInterval(timer);
     const restart = () => { stop(); start(); };
 
@@ -155,5 +163,13 @@ const tierGroups = TIERS.map((t) => ({
     carousel.addEventListener('mouseenter', stop);
     carousel.addEventListener('mouseleave', start);
     start();
+  });
+
+  setUpCarousels();
+  // With view transitions the page swaps without re-running this module, so
+  // re-bind on navigation and drop the timers of the page being replaced.
+  document.addEventListener('astro:page-load', setUpCarousels);
+  document.addEventListener('astro:before-swap', () => {
+    while (timers.length) window.clearInterval(timers.pop());
   });
 </script>

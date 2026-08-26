@@ -70,8 +70,14 @@ h1, h2, h3,
   gap: 1rem;
   padding: 1.25rem 1.5rem;
 }
-/* homepage: the hero already names the lab, so the nav stands alone on the right */
-.header-inner.nav-only { justify-content: flex-end; }
+/* homepage: no brand block, so the nav spreads evenly across the full width;
+   view transitions slide the links back into their clustered spacing on nav */
+.header-inner.nav-only nav { flex: 1; }
+.header-inner.nav-only nav ul { justify-content: space-between; }
+@media (max-width: 700px) {
+  /* too narrow to spread: wrapped rows look better centered */
+  .header-inner.nav-only nav ul { justify-content: center; }
+}
 .brand {
   text-decoration: none;
   color: var(--ink);
