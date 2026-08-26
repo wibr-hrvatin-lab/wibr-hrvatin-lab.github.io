@@ -1,5 +1,5 @@
 ---
-const { title = 'Hrvatin Lab', transparentHeader = false, hideFooter = false } = Astro.props;
+const { title = 'Hrvatin Lab', transparentHeader = false, hideBrand = false, hideFooter = false } = Astro.props;
 const nav = [
   { href: '/research/', label: 'Research' },
   { href: '/team/', label: 'Team' },
@@ -24,11 +24,13 @@ const currentPath = Astro.url.pathname;
   </head>
   <body>
     <header class:list={["site-header", { overlay: transparentHeader }]}>
-      <div class="wrap header-inner">
-        <a class="brand" href="/">
-          <span class="brand-title">Hrvatin Lab</span>
-          <span class="brand-sub">Whitehead Institute for Biomedical Research</span>
-        </a>
+      <div class:list={["wrap", "header-inner", { "nav-only": hideBrand }]}>
+        {!hideBrand && (
+          <a class="brand" href="/">
+            <span class="brand-title">Hrvatin Lab</span>
+            <span class="brand-sub">Whitehead Institute for Biomedical Research</span>
+          </a>
+        )}
         <nav aria-label="Main navigation">
           <ul>
             {nav.map((item) => (

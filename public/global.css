@@ -70,6 +70,8 @@ h1, h2, h3,
   gap: 1rem;
   padding: 1.25rem 1.5rem;
 }
+/* homepage: the hero already names the lab, so the nav stands alone on the right */
+.header-inner.nav-only { justify-content: flex-end; }
 .brand {
   text-decoration: none;
   color: var(--ink);
@@ -148,13 +150,14 @@ h1, h2, h3,
 }
 .hero-landing h1 {
   font-size: 4rem;
+  line-height: 1.1;
   letter-spacing: 0.06em;
-  margin: 0 0 0.5rem;
+  margin: 0;
   text-transform: uppercase;
 }
 .hero-landing p.hero-org {
-  margin: 0.15rem 0;
-  font-size: 1.05rem;
+  margin: 0.25rem 0 0;
+  font-size: 1.25rem; /* matches .brand-sub in the site header */
   color: #e7e9f7;
 }
 .hero-button {
