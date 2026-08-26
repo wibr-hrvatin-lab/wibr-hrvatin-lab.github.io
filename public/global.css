@@ -41,7 +41,8 @@ h1, h2, h3,
 .hero-button,
 .news-archive-link a,
 .topic-text h3,
-.team-card h3 {
+.team-card h3,
+.news-overlay time {
   font-family: var(--font-display);
 }
 
@@ -463,14 +464,14 @@ h2.social-heading {
 .news-card .news-thumb:hover .news-overlay { opacity: 1; }
 .news-overlay time {
   display: block;
-  font-size: 0.8rem;
+  font-size: 0.95rem;
   letter-spacing: 0.04em;
   color: var(--blue-500);
   margin-bottom: 0.5rem;
 }
 .news-overlay p {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 1.1rem;
   color: var(--ink);
 }
 /* No hover to reveal on touch screens, and nothing to reveal without a photo. */
