@@ -41,6 +41,15 @@ const news = defineCollection({
   }),
 });
 
+const social = defineCollection({
+  type: 'content',
+  schema: z.object({
+    image: z.string(),
+    caption: z.string().optional(),
+    order: z.number().default(100),
+  }),
+});
+
 const publications = defineCollection({
   type: 'content',
   schema: z.object({
@@ -54,4 +63,4 @@ const publications = defineCollection({
   }),
 });
 
-export const collections = { team, news, publications };
+export const collections = { team, news, social, publications };

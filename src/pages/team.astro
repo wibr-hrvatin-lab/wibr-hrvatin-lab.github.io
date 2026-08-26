@@ -12,9 +12,11 @@ const alumni = all.filter((m) => m.data.status === 'alumni').sort((a, b) => {
 });
 const alumniRendered = await Promise.all(alumni.map((m) => m.render()));
 
+const social = (await getCollection('social')).sort((a, b) => a.data.order - b.data.order);
+
 const TIERS = [
   { key: 'leadership', label: null },
-  { key: 'postdoc', label: 'Postdoctoral Fellows' },
+  { key: 'postdoc', label: 'Postdocs' },
   { key: 'grad-student', label: 'Graduate Students' },
   { key: 'research-tech', label: 'Research Technicians' },
   { key: 'urop', label: 'UROP Students' },
@@ -65,6 +67,40 @@ const tierGroups = TIERS.map((t) => ({
     </div>
   </section>
 
+  {social.length > 0 && (
+    <section class="block">
+      <div class="wrap">
+        <h2 class="social-heading">Social</h2>
+        <div class="carousel" data-carousel>
+          <div class="carousel-track">
+            {social.map((s, i) => (
+              <figure class:list={["carousel-slide", { "is-active": i === 0 }]}>
+                <img src={s.data.image} alt={s.data.caption ?? ''} loading={i === 0 ? 'eager' : 'lazy'} />
+                {s.data.caption && <figcaption>{s.data.caption}</figcaption>}
+              </figure>
+            ))}
+          </div>
+          {social.length > 1 && (
+            <>
+              <button class="carousel-nav prev" type="button" data-step="-1" aria-label="Previous photo">&#8249;</button>
+              <button class="carousel-nav next" type="button" data-step="1" aria-label="Next photo">&#8250;</button>
+              <div class="carousel-dots">
+                {social.map((_, i) => (
+                  <button
+                    class:list={["dot", { "is-active": i === 0 }]}
+                    type="button"
+                    data-dot={i}
+                    aria-label={`Show photo ${i + 1}`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+  )}
+
   <section class="block">
     <div class="wrap">
       <h2 class="alumni-heading">Alumni</h2>
@@ -82,3 +118,42 @@ const tierGroups = TIERS.map((t) => ({
     </div>
   </section>
 </Base>
+
+<script>
+  // Rotating social carousel: cross-fades slides, pauses while hovered.
+  const INTERVAL = 5000;
+  document.querySelectorAll('[data-carousel]').forEach((carousel) => {
+    const slides = [...carousel.querySelectorAll('.carousel-slide')];
+    const dots = [...carousel.querySelectorAll('.dot')];
+    if (slides.length < 2) return;
+
+    let index = 0;
+    let timer;
+
+    const show = (next) => {
+      index = (next + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('is-active', i === index));
+      dots.forEach((d, i) => d.classList.toggle('is-active', i === index));
+    };
+    const start = () => { timer = window.setInterval(() => show(index + 1), INTERVAL); };
+    const stop = () => window.clearInterval(timer);
+    const restart = () => { stop(); start(); };
+
+    carousel.querySelectorAll('[data-step]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        show(index + Number(btn.dataset.step));
+        restart();
+      });
+    });
+    dots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        show(Number(dot.dataset.dot));
+        restart();
+      });
+    });
+
+    carousel.addEventListener('mouseenter', stop);
+    carousel.addEventListener('mouseleave', start);
+    start();
+  });
+</script>

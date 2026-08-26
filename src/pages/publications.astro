@@ -15,8 +15,8 @@ const pubs = (await getCollection('publications')).sort((a, b) => a.data.order -
       <ul class="pub-list">
         {pubs.map((p) => (
           <li>
-            <p class="pub-meta">{p.data.citationAuthors}</p>
             <p class="pub-title">{p.data.title}</p>
+            <p class="pub-meta">{p.data.citationAuthors}</p>
             <p class="pub-meta">
               {p.data.journal} ({p.data.year}) &middot;
               <a href={p.data.link} target="_blank" rel="noopener">https://doi.org/{p.data.doi}</a>

@@ -214,8 +214,10 @@ section.block h2::before,
   background: var(--gradient-thermal);
   margin-bottom: 0.75rem;
 }
-section.block h2.alumni-heading::before { content: none; }
-h2.alumni-heading {
+section.block h2.alumni-heading::before,
+section.block h2.social-heading::before { content: none; }
+h2.alumni-heading,
+h2.social-heading {
   text-align: center;
   color: var(--blue-500);
   text-transform: uppercase;
@@ -269,7 +271,11 @@ h2.alumni-heading {
 }
 
 /* Team */
-.team-tier { margin-bottom: 3.5rem; }
+/* every tier is capped at four cards across and centred: 4 cards + 3 gaps */
+.team-tier {
+  max-width: calc(4 * 220px + 3 * 2.25rem);
+  margin: 0 auto 3.5rem;
+}
 .team-tier .tier-label {
   display: flex;
   align-items: center;
@@ -290,15 +296,12 @@ h2.alumni-heading {
   background: var(--blue-500);
 }
 .team-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 2.25rem;
 }
-.team-tier.leadership .team-grid {
-  grid-template-columns: repeat(3, minmax(220px, 260px));
-  justify-content: center;
-}
-.team-card { text-align: center; }
+.team-card { width: 220px; text-align: center; }
 .team-card .photo-flip {
   position: relative;
   width: 180px;
@@ -328,6 +331,85 @@ h2.alumni-heading {
 .team-card .role { font-size: 1rem; color: var(--muted); margin: 0.2rem 0; }
 .team-card a { font-size: 1rem; }
 
+/* Social — rotating photo carousel on the team page */
+.carousel {
+  position: relative;
+  max-width: 820px;
+  margin: 0 auto;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+.carousel-track {
+  position: relative;
+  aspect-ratio: 3 / 2;
+}
+.carousel-slide {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.carousel-slide.is-active { opacity: 1; }
+.carousel-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.carousel-slide figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 2.5rem 1.25rem 0.9rem;
+  color: #fff;
+  font-size: 0.95rem;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.65), transparent);
+}
+.carousel-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.4);
+  color: #fff;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.carousel-nav:hover { background: rgba(0, 0, 0, 0.65); }
+.carousel-nav.prev { left: 0.75rem; }
+.carousel-nav.next { right: 0.75rem; }
+.carousel-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.75rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.carousel-dots .dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.carousel-dots .dot.is-active { background: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  .carousel-slide { transition: none; }
+}
+
 .alumni-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -353,16 +435,11 @@ h2.alumni-heading {
   border-radius: 4px;
   margin-bottom: 0.75rem;
   box-shadow: var(--shadow-card);
-  transition: box-shadow 0.25s ease, transform 0.25s ease;
 }
 .news-card .news-thumb img {
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
-}
-.news-card:hover img {
-  box-shadow: var(--shadow-card-hover);
-  transform: translateY(-3px);
 }
 .news-card time {
   display: block;

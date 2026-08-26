@@ -47,6 +47,16 @@ collections:
         required: false
       - { label: "Note (alumni current position, etc.)", name: "body", widget: "markdown", required: false }
 
+  - name: "social"
+    label: "Social photos (Team page carousel)"
+    folder: "src/content/social"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "Photo", name: "image", widget: "image" }
+      - { label: "Caption", name: "caption", widget: "string", required: false }
+      - { label: "Sort order (lowest shows first)", name: "order", widget: "number", default: 100 }
+
   - name: "publications"
     label: "Publications"
     folder: "src/content/publications"
