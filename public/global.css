@@ -355,60 +355,67 @@ h2.social-heading {
 .team-card .role { font-size: 1rem; color: var(--muted); margin: 0.2rem 0; }
 .team-card a { font-size: 1rem; }
 
-/* Sleeping temperature — a ring on each photo, plus the thermogram band that
-   divides the team grid from the social carousel. Both are coloured by sampling
-   --gradient-thermogram at the person's temperature (see src/pages/team.astro),
-   so a face's ring and its position on the band are always the same colour. */
-.team-card.has-temp .photo-flip {
-  box-shadow: 0 0 0 3px var(--bg), 0 0 0 7px var(--ring-color), var(--shadow-card);
-}
-.team-card.has-temp:hover .photo-flip {
-  box-shadow: 0 0 0 3px var(--bg), 0 0 0 7px var(--ring-color), var(--shadow-card-hover);
-}
-
-/* Deliberately a <div>, not a <section class="block">: the page alternates
-   section backgrounds with :nth-of-type(even), and adding a fourth <section>
-   would shift that stripe pattern for Social and Alumni. */
+/* Sleeping temperature — the thermogram band dividing the team grid from the
+   social carousel. Each face is ringed and positioned by sampling
+   --gradient-thermogram at that person's temperature (see src/pages/team.astro),
+   so a ring and its place on the axis are always the same colour. The rings live
+   only here, not on the cards above. */
 .thermogram {
-  background: var(--navy-900);
+  position: relative;
+  background: var(--bg-alt);
   padding: 2.75rem 0 2.25rem;
   overflow-x: hidden;
 }
-.thermogram-title,
-.thermogram-sub {
+/* Thermal hairlines top and bottom -- the same 3px gradient rule the site
+   header uses -- so the band reads as a deliberate divider even though it
+   shares a tone with the Social section below it. */
+.thermogram::before,
+.thermogram::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--gradient-thermogram);
+}
+.thermogram::before { top: 0; }
+.thermogram::after { bottom: 0; }
+.thermogram-heading {
   margin: 0;
   text-align: center;
-}
-.thermogram-title {
   font-family: var(--font-display);
-  font-size: 1.15rem;
+  font-size: 1.5rem;
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #fff;
-}
-.thermogram-sub {
-  margin: 0.5rem auto 0;
-  max-width: 34rem;
-  font-size: 0.92rem;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--blue-500);
 }
 .thermo-plot {
-  --thermo-lane: 30px;  /* vertical step between beeswarm rows */
-  --thermo-size: 46px;  /* keep in sync with DOT_GAP in src/pages/team.astro */
+  --thermo-size: 46px;  /* face diameter; keep in sync with DOT_GAP in team.astro */
+  --thermo-lane: 54px;  /* vertical step between rows. MUST be >= --thermo-size,
+                           or two people at the same temperature overlap. */
+  --thermo-axis: 34px;  /* the 8px bar plus the tick labels beneath it */
+  --thermo-rise: 26px;  /* clearance between the bar and the lowest row of faces */
   position: relative;
-  max-width: 860px;     /* keep in sync with STRIP_WIDTH in src/pages/team.astro */
-  margin: 2.5rem auto 0;
-  /* one lane per occupied row, plus the bar, its labels and the bottom row's gap */
-  height: calc(var(--thermo-rows) * var(--thermo-lane) + 74px);
+  max-width: 860px;     /* keep in sync with STRIP_WIDTH in team.astro */
+  margin: 2rem auto 0;
+  height: calc(
+    var(--thermo-axis) + var(--thermo-rise)
+    + (var(--thermo-rows) - 1) * var(--thermo-lane) + var(--thermo-size)
+  );
 }
 .thermo-axis {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
+  height: var(--thermo-axis);
 }
 .thermo-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
   height: 8px;
   border-radius: 4px;
   background: var(--gradient-thermogram);
@@ -421,13 +428,12 @@ h2.social-heading {
   font-size: 0.75rem;
   letter-spacing: 0.04em;
   white-space: nowrap;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--muted);
 }
 .thermo-dot {
   position: absolute;
-  /* clear of the 8px bar and its 30px label lane, then one lane per row */
-  bottom: calc(38px + var(--row) * var(--thermo-lane));
   left: 0;
+  bottom: calc(var(--thermo-axis) + var(--thermo-rise) + var(--row) * var(--thermo-lane));
   width: var(--thermo-size);
   height: var(--thermo-size);
   transform: translateX(-50%);
@@ -439,15 +445,15 @@ h2.social-heading {
   width: 2px;
   margin-left: -1px;
   /* reaches from the underside of the face down to the top of the bar */
-  height: calc(30px + var(--row) * var(--thermo-lane));
-  background: linear-gradient(var(--dot-color), rgba(255, 255, 255, 0.12));
+  height: calc(var(--thermo-rise) + var(--row) * var(--thermo-lane));
+  background: linear-gradient(var(--dot-color), rgba(20, 22, 44, 0.12));
 }
 .thermo-face {
   position: absolute;
   inset: 0;
   border-radius: 50%;
   overflow: hidden;
-  box-shadow: 0 0 0 2px var(--dot-color), 0 0 14px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 0 3px var(--dot-color), 0 2px 10px rgba(5, 8, 43, 0.15);
   transition: transform 0.2s ease;
 }
 .thermo-face img,
@@ -469,7 +475,7 @@ h2.social-heading {
 }
 .thermo-caption {
   position: absolute;
-  bottom: calc(100% + 9px);
+  bottom: calc(100% + 10px);
   left: 50%;
   display: flex;
   flex-direction: column;
@@ -477,11 +483,12 @@ h2.social-heading {
   gap: 0.1rem;
   padding: 0.4rem 0.65rem;
   border-radius: 5px;
-  /* the colour cue is the bottom edge, so the text itself stays legible at both
-     ends of the gradient — gold on a light chip would not be */
+  /* the colour cue is the bottom edge, so the text stays legible at both ends
+     of the gradient -- gold on a light chip would not be */
   border-bottom: 3px solid var(--dot-color);
-  background: rgba(253, 252, 249, 0.97);
-  color: var(--navy-900);
+  background: #fff;
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
   line-height: 1.25;
   white-space: nowrap;
   opacity: 0;
@@ -510,13 +517,12 @@ h2.social-heading {
   .thermo-dot:hover .thermo-face { transform: none; }
 }
 /* Narrow screens shrink the faces, but the collision pass in team.astro ran
-   against the 860px layout — below that they read as a cluster rather than a
+   against the 860px layout -- below that they read as a cluster rather than a
    clean swarm, which is why the caption isn't the only way to read a value:
    position against the labelled bar carries it too. */
 @media (max-width: 700px) {
-  .thermo-plot { --thermo-lane: 22px; --thermo-size: 30px; }
+  .thermo-plot { --thermo-size: 30px; --thermo-lane: 38px; --thermo-rise: 20px; }
   .thermo-tick { font-size: 0.68rem; }
-  .thermogram-sub { font-size: 0.85rem; }
 }
 
 /* Social — rotating photo carousel on the team page */

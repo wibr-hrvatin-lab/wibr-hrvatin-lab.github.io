@@ -69,7 +69,7 @@ const axisMin = coldest - axisPad;
 const axisMax = warmest + axisPad;
 const fractionOf = (temp) => (temp - axisMin) / (axisMax - axisMin);
 
-// slug -> ring colour, so the cards above and the band below can't drift apart
+// slug -> ring colour for the band's faces
 const ringColors = new Map(
   sleepers.map((m) => [m.slug, sampleThermal(fractionOf(m.data.sleepTemp))])
 );
@@ -78,7 +78,9 @@ const ringColors = new Map(
 // the four people who all sleep at 68 degrees stack rather than sitting on top
 // of one another. Distances are px measured against the band's desktop width.
 const STRIP_WIDTH = 860; // keep in sync with .thermo-plot max-width in global.css
-const DOT_GAP = 54;      // .thermo-plot --thermo-size (46px) plus a little air
+const DOT_GAP = 54;      // .thermo-plot --thermo-size (46px) plus a little air;
+                         // --thermo-lane must be >= this too, or same-temperature
+                         // faces stack on top of each other instead of clearing
 const placed = [];
 const thermoDots = sleepers.map((m) => {
   const fraction = fractionOf(m.data.sleepTemp);
@@ -115,11 +117,7 @@ if (sleepers.length) {
           {group.label && <p class="tier-label">{group.label}</p>}
           <div class="team-grid">
             {group.members.map((m) => (
-              <div
-                class:list={["team-card", { "has-temp": ringColors.has(m.slug) }]}
-                style={ringColors.has(m.slug) ? `--ring-color: ${ringColors.get(m.slug)}` : undefined}
-                data-photo-card
-              >
+              <div class="team-card" data-photo-card>
                 <div class="photo-flip">
                   {m.data.photo && (
                     <img
@@ -180,11 +178,7 @@ if (sleepers.length) {
   {thermoDots.length > 0 && (
     <div class="thermogram">
       <div class="wrap">
-        <p class="thermogram-title">Sleeping temperatures of the lab</p>
-        <p class="thermogram-sub">
-          We asked everyone where they set the thermostat at night. The ring on each
-          photo above is this same scale.
-        </p>
+        <h2 class="thermogram-heading">Sleeping temperatures of the lab</h2>
         <div class="thermo-plot" style={`--thermo-rows: ${thermoRows}`}>
           <div class="thermo-axis" aria-hidden="true">
             <div class="thermo-bar"></div>
