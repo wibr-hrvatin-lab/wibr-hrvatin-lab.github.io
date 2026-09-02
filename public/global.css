@@ -366,23 +366,27 @@ h2.social-heading {
 /* Carousel left, thermogram right. The carousel column is deliberately capped
    near the native width of the social photos (~600px): at the old full-width
    820px they were upscaled 1.37x and looked soft. */
+/* Two rows: a heading over each column, then the two panels. Putting the
+   headings in the grid rather than above it is what keeps them on a shared
+   baseline and each one centred over its own column. */
 .social-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  gap: 2.5rem;
-  align-items: center;
+  gap: 0 2.5rem;
+  align-items: start;
 }
+.social-layout.single { grid-template-columns: minmax(0, 1fr); }
+.social-layout > h2 { margin: 0 0 1.25rem; }
 .social-layout .carousel { max-width: 100%; margin: 0; }
-.thermogram { min-width: 0; }
-.thermogram-heading {
-  margin: 0 0 1.25rem;
-  text-align: center;
-  font-family: var(--font-display);
-  font-size: 0.95rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--blue-500);
+/* A cool panel behind the axis, pairing with the carousel's rounded corners
+   and shadow. Light rather than the navy this used to be -- at full strength
+   the palette's navy read as a hole in the page. */
+.thermogram {
+  min-width: 0;
+  padding: 1.25rem 1rem;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(2, 120, 205, 0.14), rgba(2, 120, 205, 0.04));
+  box-shadow: var(--shadow-card);
 }
 .thermo-plot {
   --thermo-axis-len: 420px;  /* keep in sync with AXIS_LENGTH in team.astro */
@@ -424,11 +428,15 @@ h2.social-heading {
 .thermo-dot {
   position: absolute;
   left: calc(var(--thermo-labels) + 8px + var(--thermo-gap) + var(--lane) * var(--thermo-lane));
-  /* `bottom` is set inline as a percentage of the axis; this centres the face
-     on that line rather than hanging it above */
-  transform: translateY(50%);
   width: var(--thermo-size);
   height: var(--thermo-size);
+  /* `bottom` is set inline as a percentage of the axis, and this pulls the box
+     down by half its height so the face is centred on that line. It has to be
+     a margin, not translateY(-50%): a transform would make every dot its own
+     stacking context, which confines the z-indexes below to a single dot and
+     leaves cross-dot paint order decided by DOM order alone -- that is exactly
+     what put one person's leader line on top of another's face. */
+  margin-bottom: calc(var(--thermo-size) / -2);
 }
 /* Stems sit in their own layer *below* every face, so the leader line of a
    face in an outer lane passes behind the faces it crosses rather than being
@@ -505,9 +513,14 @@ h2.social-heading {
   font-size: 0.8rem;
   color: var(--muted);
 }
-.thermo-dot:hover { z-index: 5; }
-.thermo-dot:hover .thermo-face { transform: scale(1.12); }
+/* Raise the face and its chip, never the whole dot -- lifting the dot would
+   carry its stem up with it and draw it back over the faces it crosses. */
+.thermo-dot:hover .thermo-face {
+  z-index: 6;
+  transform: scale(1.12);
+}
 .thermo-dot:hover .thermo-caption {
+  z-index: 7;
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }

@@ -178,9 +178,14 @@ if (sleepers.length) {
   {(social.length > 0 || thermoDots.length > 0) && (
     <section class="block">
       <div class="wrap">
-        <h2 class="social-heading">Social</h2>
-        <div class="social-layout">
-        <div class="carousel" data-carousel>
+        <div
+          class:list={["social-layout", { single: social.length === 0 || thermoDots.length === 0 }]}
+        >
+          {social.length > 0 && <h2 class="social-heading">Social activities</h2>}
+          {thermoDots.length > 0 && <h2 class="social-heading">Sleeping temperatures</h2>}
+
+          {social.length > 0 && (
+          <div class="carousel" data-carousel>
           <div class="carousel-track">
             {social.map((s, i) => (
               <figure class:list={["carousel-slide", { "is-active": i === 0 }]} data-photo-card>
@@ -228,11 +233,11 @@ if (sleepers.length) {
               </div>
             </>
           )}
-        </div>
+          </div>
+          )}
 
-        {thermoDots.length > 0 && (
+          {thermoDots.length > 0 && (
           <div class="thermogram">
-            <p class="thermogram-heading">Sleeping temperatures of the lab</p>
             <div class="thermo-plot" style={`--thermo-lanes: ${thermoLanes}`}>
               <div class="thermo-axis" aria-hidden="true">
                 <div class="thermo-bar"></div>
