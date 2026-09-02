@@ -7,4 +7,5 @@ photo2: "/images/team/christopher-reid-2.jpg"
 status: "current"
 tier: "postdoc"
 order: 3
+sleepTemp: 70
 ---

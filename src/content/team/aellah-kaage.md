@@ -7,4 +7,5 @@ photo2: "/images/team/aellah-kaage-2.jpg"
 status: "current"
 tier: "grad-student"
 order: 4
+sleepTemp: 68
 ---

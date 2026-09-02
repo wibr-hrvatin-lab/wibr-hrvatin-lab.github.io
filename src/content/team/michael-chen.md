@@ -7,4 +7,5 @@ photo2: "/images/team/michael-chen-2.jpg"
 status: "current"
 tier: "grad-student"
 order: 1
+sleepTemp: 70
 ---

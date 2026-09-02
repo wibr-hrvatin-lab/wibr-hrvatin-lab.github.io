@@ -7,4 +7,5 @@ photo2: "/images/team/karina-lezgiyeva-2.jpg"
 status: "current"
 tier: "postdoc"
 order: 2
+sleepTemp: 72
 ---

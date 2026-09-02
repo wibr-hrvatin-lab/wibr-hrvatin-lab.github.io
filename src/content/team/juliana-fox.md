@@ -7,4 +7,5 @@ photo2: "/images/team/juliana-fox-2.jpg"
 status: "current"
 tier: "grad-student"
 order: 3
+sleepTemp: 65
 ---

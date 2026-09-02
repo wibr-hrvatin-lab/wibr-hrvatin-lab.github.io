@@ -7,4 +7,5 @@ photo2: "/images/team/adrian-martinez-2.jpg"
 status: "current"
 tier: "grad-student"
 order: 6
+sleepTemp: 61
 ---

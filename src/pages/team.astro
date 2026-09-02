@@ -28,6 +28,84 @@ const tierGroups = TIERS.map((t) => ({
   ...t,
   members: current.filter((m) => m.data.tier === t.key).sort((a, b) => a.data.order - b.data.order),
 })).filter((g) => g.members.length > 0);
+
+// --- Sleeping temperatures -------------------------------------------------
+// We study torpor, so where everyone sets their thermostat at night is a fun
+// fact worth plotting. These are the brand colours sampled from the lab's own
+// thermal image of a torpid vs. an active mouse, in the same coolest-to-hottest
+// order as --gradient-thermogram in global.css. Sampling the stops here rather
+// than eyeballing new colours means the ring on a person's photo is exactly the
+// colour their face sits on in the thermogram band further down the page -- so
+// if you reorder one, reorder the other.
+const THERMAL_STOPS = [
+  [5, 8, 43],     // --navy-900
+  [2, 120, 205],  // --blue-500
+  [251, 85, 51],  // --orange-600
+  [255, 183, 3],  // --gold-400
+];
+
+const sampleThermal = (fraction) => {
+  const span = Math.min(Math.max(fraction, 0), 1) * (THERMAL_STOPS.length - 1);
+  const i = Math.min(Math.floor(span), THERMAL_STOPS.length - 2);
+  const mix = span - i;
+  const [r, g, b] = THERMAL_STOPS[i].map((c, k) =>
+    Math.round(c + (THERMAL_STOPS[i + 1][k] - c) * mix)
+  );
+  return `rgb(${r}, ${g}, ${b})`;
+};
+
+const sleepers = current
+  .filter((m) => m.data.sleepTemp !== undefined)
+  .sort((a, b) => a.data.sleepTemp - b.data.sleepTemp);
+
+// The axis is padded past the observed range for two reasons: the coldest
+// sleeper shouldn't land on pure navy (it reads as black rather than as a
+// colour), and a lab that all sleeps at one temperature gets a single
+// mid-gradient dot instead of a divide-by-zero.
+const coldest = sleepers.length ? sleepers[0].data.sleepTemp : 0;
+const warmest = sleepers.length ? sleepers[sleepers.length - 1].data.sleepTemp : 0;
+const axisPad = Math.max((warmest - coldest) * 0.18, 1.5);
+const axisMin = coldest - axisPad;
+const axisMax = warmest + axisPad;
+const fractionOf = (temp) => (temp - axisMin) / (axisMax - axisMin);
+
+// slug -> ring colour, so the cards above and the band below can't drift apart
+const ringColors = new Map(
+  sleepers.map((m) => [m.slug, sampleThermal(fractionOf(m.data.sleepTemp))])
+);
+
+// Beeswarm: a face is pushed up one lane at a time until it stops colliding, so
+// the four people who all sleep at 68 degrees stack rather than sitting on top
+// of one another. Distances are px measured against the band's desktop width.
+const STRIP_WIDTH = 860; // keep in sync with .thermo-plot max-width in global.css
+const DOT_GAP = 54;      // .thermo-plot --thermo-size (46px) plus a little air
+const placed = [];
+const thermoDots = sleepers.map((m) => {
+  const fraction = fractionOf(m.data.sleepTemp);
+  const x = fraction * STRIP_WIDTH;
+  let row = 0;
+  while (placed.some((d) => d.row === row && Math.abs(d.x - x) < DOT_GAP)) row += 1;
+  placed.push({ x, row });
+  // The band shows the candid hover photo rather than the headshot the card
+  // leads with, falling back to the headshot for anyone without a second one.
+  // Resolved here so the markup below doesn't have to carry the crop fields for
+  // both, and so each photo keeps the crop the editor saved for it.
+  const face = m.data.photo2
+    ? { src: m.data.photo2, position: m.data.photo2Position, zoom: m.data.photo2Zoom }
+    : m.data.photo
+      ? { src: m.data.photo, position: m.data.photoPosition, zoom: m.data.photoZoom }
+      : null;
+  return { member: m, fraction, row, face, color: ringColors.get(m.slug) };
+});
+const thermoRows = thermoDots.length ? Math.max(...thermoDots.map((d) => d.row)) + 1 : 0;
+
+const TICK_STEP = 5;
+const ticks = [];
+if (sleepers.length) {
+  for (let t = Math.ceil(axisMin / TICK_STEP) * TICK_STEP; t <= axisMax; t += TICK_STEP) {
+    ticks.push({ temp: t, fraction: fractionOf(t) });
+  }
+}
 ---
 <Base title="Team">
   <section class="block">
@@ -37,7 +115,11 @@ const tierGroups = TIERS.map((t) => ({
           {group.label && <p class="tier-label">{group.label}</p>}
           <div class="team-grid">
             {group.members.map((m) => (
-              <div class="team-card" data-photo-card>
+              <div
+                class:list={["team-card", { "has-temp": ringColors.has(m.slug) }]}
+                style={ringColors.has(m.slug) ? `--ring-color: ${ringColors.get(m.slug)}` : undefined}
+                data-photo-card
+              >
                 <div class="photo-flip">
                   {m.data.photo && (
                     <img
@@ -94,6 +176,59 @@ const tierGroups = TIERS.map((t) => ({
       ))}
     </div>
   </section>
+
+  {thermoDots.length > 0 && (
+    <div class="thermogram">
+      <div class="wrap">
+        <p class="thermogram-title">Sleeping temperatures of the lab</p>
+        <p class="thermogram-sub">
+          We asked everyone where they set the thermostat at night. The ring on each
+          photo above is this same scale.
+        </p>
+        <div class="thermo-plot" style={`--thermo-rows: ${thermoRows}`}>
+          <div class="thermo-axis" aria-hidden="true">
+            <div class="thermo-bar"></div>
+            {ticks.map((t) => (
+              <span class="thermo-tick" style={`left: ${(t.fraction * 100).toFixed(2)}%`}>
+                {t.temp}&deg;F
+              </span>
+            ))}
+          </div>
+          {thermoDots.map(({ member, fraction, row, face, color }) => (
+            <div
+              class="thermo-dot"
+              style={`left: ${(fraction * 100).toFixed(2)}%; --row: ${row}; --dot-color: ${color}`}
+            >
+              <span class="thermo-stem" aria-hidden="true"></span>
+              {/* the face gets its own wrapper because the photo carries an
+                  inline scale() for its crop, which would win over any
+                  transform this stylesheet tried to apply on hover */}
+              <span class="thermo-face">
+                {face ? (
+                  <img
+                    src={face.src}
+                    alt=""
+                    loading="lazy"
+                    style={`object-position: ${face.position}; transform: scale(${face.zoom})`}
+                  />
+                ) : (
+                  <span class="thermo-initials" aria-hidden="true">
+                    {member.data.name.split(' ').map((w) => w[0]).join('')}
+                  </span>
+                )}
+              </span>
+              {/* Hidden until hover, but kept in the DOM as text rather than a
+                  title attribute so screen readers and touch users still get it. */}
+              <span class="thermo-caption">
+                <strong>{member.data.name}</strong>
+                <span class="thermo-temp">sleeps at {member.data.sleepTemp}&deg;F</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )}
 
   {social.length > 0 && (
     <section class="block">

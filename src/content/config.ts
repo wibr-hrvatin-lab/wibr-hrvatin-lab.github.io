@@ -16,6 +16,10 @@ const team = defineCollection({
     tier: z.enum(['leadership', 'postdoc', 'grad-student', 'research-tech', 'urop']).optional(),
     order: z.number().default(100),
     alumniYear: z.number().optional(),
+    // Fun fact for a torpor lab: the temperature this person sets their own
+    // thermostat to at night, in degrees F. Optional — anyone without one is
+    // simply left off the thermogram on the team page.
+    sleepTemp: z.number().optional(),
   }),
 });
 

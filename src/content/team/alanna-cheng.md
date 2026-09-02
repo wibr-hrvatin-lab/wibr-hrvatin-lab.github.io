@@ -7,4 +7,5 @@ photo2: "/images/team/alanna-cheng-2.jpg"
 status: "current"
 tier: "grad-student"
 order: 2
+sleepTemp: 73
 ---

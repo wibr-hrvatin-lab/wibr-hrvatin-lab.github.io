@@ -12,6 +12,14 @@
   --bg-alt: #f2f0ea;
   --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
   --gradient-thermal: linear-gradient(90deg, var(--navy-900), var(--blue-500), var(--gold-400), var(--orange-600));
+  /* The same four colours, reordered coolest-to-hottest for the team page's
+     sleeping-temperature scale. --gradient-thermal is decorative and only ever
+     drawn a few px tall, so its blue->gold leg going through olive green never
+     shows; across an 860px axis it does, and olive is where most of the lab
+     clusters. Going by way of orange lands on a slate plum instead, which is
+     the path real thermal colormaps take, and ends on gold -- the "hot" mouse
+     tone. Swap this back to the line above for exact parity with the header. */
+  --gradient-thermogram: linear-gradient(90deg, var(--navy-900), var(--blue-500), var(--orange-600), var(--gold-400));
   --shadow-card: 0 2px 16px rgba(5, 8, 43, 0.08);
   --shadow-card-hover: 0 10px 28px rgba(5, 8, 43, 0.14);
 }
@@ -346,6 +354,170 @@ h2.social-heading {
 .team-card h3 { margin: 0.25rem 0 0; font-size: 1.2rem; }
 .team-card .role { font-size: 1rem; color: var(--muted); margin: 0.2rem 0; }
 .team-card a { font-size: 1rem; }
+
+/* Sleeping temperature — a ring on each photo, plus the thermogram band that
+   divides the team grid from the social carousel. Both are coloured by sampling
+   --gradient-thermogram at the person's temperature (see src/pages/team.astro),
+   so a face's ring and its position on the band are always the same colour. */
+.team-card.has-temp .photo-flip {
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 7px var(--ring-color), var(--shadow-card);
+}
+.team-card.has-temp:hover .photo-flip {
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 7px var(--ring-color), var(--shadow-card-hover);
+}
+
+/* Deliberately a <div>, not a <section class="block">: the page alternates
+   section backgrounds with :nth-of-type(even), and adding a fourth <section>
+   would shift that stripe pattern for Social and Alumni. */
+.thermogram {
+  background: var(--navy-900);
+  padding: 2.75rem 0 2.25rem;
+  overflow-x: hidden;
+}
+.thermogram-title,
+.thermogram-sub {
+  margin: 0;
+  text-align: center;
+}
+.thermogram-title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.thermogram-sub {
+  margin: 0.5rem auto 0;
+  max-width: 34rem;
+  font-size: 0.92rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+.thermo-plot {
+  --thermo-lane: 30px;  /* vertical step between beeswarm rows */
+  --thermo-size: 46px;  /* keep in sync with DOT_GAP in src/pages/team.astro */
+  position: relative;
+  max-width: 860px;     /* keep in sync with STRIP_WIDTH in src/pages/team.astro */
+  margin: 2.5rem auto 0;
+  /* one lane per occupied row, plus the bar, its labels and the bottom row's gap */
+  height: calc(var(--thermo-rows) * var(--thermo-lane) + 74px);
+}
+.thermo-axis {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+.thermo-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--gradient-thermogram);
+}
+.thermo-tick {
+  position: absolute;
+  top: 15px;
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.5);
+}
+.thermo-dot {
+  position: absolute;
+  /* clear of the 8px bar and its 30px label lane, then one lane per row */
+  bottom: calc(38px + var(--row) * var(--thermo-lane));
+  left: 0;
+  width: var(--thermo-size);
+  height: var(--thermo-size);
+  transform: translateX(-50%);
+}
+.thermo-stem {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 2px;
+  margin-left: -1px;
+  /* reaches from the underside of the face down to the top of the bar */
+  height: calc(30px + var(--row) * var(--thermo-lane));
+  background: linear-gradient(var(--dot-color), rgba(255, 255, 255, 0.12));
+}
+.thermo-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 2px var(--dot-color), 0 0 14px rgba(0, 0, 0, 0.5);
+  transition: transform 0.2s ease;
+}
+.thermo-face img,
+.thermo-initials {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.thermo-initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--dot-color);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  color: #fff;
+}
+.thermo-caption {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0.4rem 0.65rem;
+  border-radius: 5px;
+  /* the colour cue is the bottom edge, so the text itself stays legible at both
+     ends of the gradient — gold on a light chip would not be */
+  border-bottom: 3px solid var(--dot-color);
+  background: rgba(253, 252, 249, 0.97);
+  color: var(--navy-900);
+  line-height: 1.25;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(4px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.thermo-caption strong {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.thermo-caption .thermo-temp {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.thermo-dot:hover { z-index: 5; }
+.thermo-dot:hover .thermo-face { transform: scale(1.12); }
+.thermo-dot:hover .thermo-caption {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .thermo-face,
+  .thermo-caption { transition: none; }
+  .thermo-dot:hover .thermo-face { transform: none; }
+}
+/* Narrow screens shrink the faces, but the collision pass in team.astro ran
+   against the 860px layout — below that they read as a cluster rather than a
+   clean swarm, which is why the caption isn't the only way to read a value:
+   position against the labelled bar carries it too. */
+@media (max-width: 700px) {
+  .thermo-plot { --thermo-lane: 22px; --thermo-size: 30px; }
+  .thermo-tick { font-size: 0.68rem; }
+  .thermogram-sub { font-size: 0.85rem; }
+}
 
 /* Social — rotating photo carousel on the team page */
 .carousel {
