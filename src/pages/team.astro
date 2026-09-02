@@ -74,20 +74,20 @@ const ringColors = new Map(
   sleepers.map((m) => [m.slug, sampleThermal(fractionOf(m.data.sleepTemp))])
 );
 
-// Beeswarm: a face is pushed up one lane at a time until it stops colliding, so
-// the four people who all sleep at 68 degrees stack rather than sitting on top
-// of one another. Distances are px measured against the band's desktop width.
-const STRIP_WIDTH = 860; // keep in sync with .thermo-plot max-width in global.css
-const DOT_GAP = 54;      // .thermo-plot --thermo-size (46px) plus a little air;
-                         // --thermo-lane must be >= this too, or same-temperature
-                         // faces stack on top of each other instead of clearing
+// Beeswarm along a vertical axis, cold at the bottom. Anyone who would collide
+// with an already-placed face is pushed out one lane to the right, so the two
+// people who both sleep at 70 sit side by side rather than on top of each
+// other. Distances are px measured against the axis's own length, so both
+// constants below have to track their CSS counterparts.
+const AXIS_LENGTH = 420; // keep in sync with --thermo-axis-len in global.css
+const DOT_GAP = 46;      // --thermo-size (40px) plus a little air
 const placed = [];
 const thermoDots = sleepers.map((m) => {
   const fraction = fractionOf(m.data.sleepTemp);
-  const x = fraction * STRIP_WIDTH;
-  let row = 0;
-  while (placed.some((d) => d.row === row && Math.abs(d.x - x) < DOT_GAP)) row += 1;
-  placed.push({ x, row });
+  const y = fraction * AXIS_LENGTH;
+  let lane = 0;
+  while (placed.some((d) => d.lane === lane && Math.abs(d.y - y) < DOT_GAP)) lane += 1;
+  placed.push({ y, lane });
   // The band shows the candid hover photo rather than the headshot the card
   // leads with, falling back to the headshot for anyone without a second one.
   // Resolved here so the markup below doesn't have to carry the crop fields for
@@ -97,9 +97,9 @@ const thermoDots = sleepers.map((m) => {
     : m.data.photo
       ? { src: m.data.photo, position: m.data.photoPosition, zoom: m.data.photoZoom }
       : null;
-  return { member: m, fraction, row, face, color: ringColors.get(m.slug) };
+  return { member: m, fraction, lane, face, color: ringColors.get(m.slug) };
 });
-const thermoRows = thermoDots.length ? Math.max(...thermoDots.map((d) => d.row)) + 1 : 0;
+const thermoLanes = thermoDots.length ? Math.max(...thermoDots.map((d) => d.lane)) + 1 : 0;
 
 const TICK_STEP = 5;
 const ticks = [];
@@ -175,59 +175,11 @@ if (sleepers.length) {
     </div>
   </section>
 
-  {thermoDots.length > 0 && (
-    <div class="thermogram">
-      <div class="wrap">
-        <h2 class="thermogram-heading">Sleeping temperatures of the lab</h2>
-        <div class="thermo-plot" style={`--thermo-rows: ${thermoRows}`}>
-          <div class="thermo-axis" aria-hidden="true">
-            <div class="thermo-bar"></div>
-            {ticks.map((t) => (
-              <span class="thermo-tick" style={`left: ${(t.fraction * 100).toFixed(2)}%`}>
-                {t.temp}&deg;F
-              </span>
-            ))}
-          </div>
-          {thermoDots.map(({ member, fraction, row, face, color }) => (
-            <div
-              class="thermo-dot"
-              style={`left: ${(fraction * 100).toFixed(2)}%; --row: ${row}; --dot-color: ${color}`}
-            >
-              <span class="thermo-stem" aria-hidden="true"></span>
-              {/* the face gets its own wrapper because the photo carries an
-                  inline scale() for its crop, which would win over any
-                  transform this stylesheet tried to apply on hover */}
-              <span class="thermo-face">
-                {face ? (
-                  <img
-                    src={face.src}
-                    alt=""
-                    loading="lazy"
-                    style={`object-position: ${face.position}; transform: scale(${face.zoom})`}
-                  />
-                ) : (
-                  <span class="thermo-initials" aria-hidden="true">
-                    {member.data.name.split(' ').map((w) => w[0]).join('')}
-                  </span>
-                )}
-              </span>
-              {/* Hidden until hover, but kept in the DOM as text rather than a
-                  title attribute so screen readers and touch users still get it. */}
-              <span class="thermo-caption">
-                <strong>{member.data.name}</strong>
-                <span class="thermo-temp">sleeps at {member.data.sleepTemp}&deg;F</span>
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  )}
-
-  {social.length > 0 && (
+  {(social.length > 0 || thermoDots.length > 0) && (
     <section class="block">
       <div class="wrap">
         <h2 class="social-heading">Social</h2>
+        <div class="social-layout">
         <div class="carousel" data-carousel>
           <div class="carousel-track">
             {social.map((s, i) => (
@@ -276,6 +228,54 @@ if (sleepers.length) {
               </div>
             </>
           )}
+        </div>
+
+        {thermoDots.length > 0 && (
+          <div class="thermogram">
+            <p class="thermogram-heading">Sleeping temperatures of the lab</p>
+            <div class="thermo-plot" style={`--thermo-lanes: ${thermoLanes}`}>
+              <div class="thermo-axis" aria-hidden="true">
+                <div class="thermo-bar"></div>
+                {ticks.map((t) => (
+                  <span class="thermo-tick" style={`bottom: ${(t.fraction * 100).toFixed(2)}%`}>
+                    {t.temp}&deg;F
+                  </span>
+                ))}
+              </div>
+              {thermoDots.map(({ member, fraction, lane, face, color }) => (
+                <div
+                  class="thermo-dot"
+                  style={`bottom: ${(fraction * 100).toFixed(2)}%; --lane: ${lane}; --dot-color: ${color}`}
+                >
+                  <span class="thermo-stem" aria-hidden="true"></span>
+                  {/* the face gets its own wrapper because the photo carries an
+                      inline scale() for its crop, which would win over any
+                      transform this stylesheet tried to apply on hover */}
+                  <span class="thermo-face">
+                    {face ? (
+                      <img
+                        src={face.src}
+                        alt=""
+                        loading="lazy"
+                        style={`object-position: ${face.position}; transform: scale(${face.zoom})`}
+                      />
+                    ) : (
+                      <span class="thermo-initials" aria-hidden="true">
+                        {member.data.name.split(' ').map((w) => w[0]).join('')}
+                      </span>
+                    )}
+                  </span>
+                  {/* Hidden until hover, but kept in the DOM as text rather than a
+                      title attribute so screen readers and touch users still get it. */}
+                  <span class="thermo-caption">
+                    <strong>{member.data.name}</strong>
+                    <span class="thermo-temp">sleeps at {member.data.sleepTemp}&deg;F</span>
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         </div>
       </div>
     </section>

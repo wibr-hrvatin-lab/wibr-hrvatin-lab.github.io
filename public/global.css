@@ -20,6 +20,8 @@
      the path real thermal colormaps take, and ends on gold -- the "hot" mouse
      tone. Swap this back to the line above for exact parity with the header. */
   --gradient-thermogram: linear-gradient(90deg, var(--navy-900), var(--blue-500), var(--orange-600), var(--gold-400));
+  /* same ramp running bottom-to-top, for the vertical axis on the team page */
+  --gradient-thermogram-v: linear-gradient(to top, var(--navy-900), var(--blue-500), var(--orange-600), var(--gold-400));
   --shadow-card: 0 2px 16px rgba(5, 8, 43, 0.08);
   --shadow-card-hover: 0 10px 28px rgba(5, 8, 43, 0.14);
 }
@@ -355,75 +357,64 @@ h2.social-heading {
 .team-card .role { font-size: 1rem; color: var(--muted); margin: 0.2rem 0; }
 .team-card a { font-size: 1rem; }
 
-/* Sleeping temperature — the thermogram band dividing the team grid from the
-   social carousel. Each face is ringed and positioned by sampling
+/* Sleeping temperature — a vertical thermogram sharing the Social section with
+   the photo carousel. Each face is ringed and positioned by sampling
    --gradient-thermogram at that person's temperature (see src/pages/team.astro),
    so a ring and its place on the axis are always the same colour. The rings live
-   only here, not on the cards above. */
-.thermogram {
-  position: relative;
-  background: var(--bg-alt);
-  padding: 2.75rem 0 2.25rem;
-  overflow-x: hidden;
+   only here, not on the team cards above. */
+
+/* Carousel left, thermogram right. The carousel column is deliberately capped
+   near the native width of the social photos (~600px): at the old full-width
+   820px they were upscaled 1.37x and looked soft. */
+.social-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: center;
 }
-/* Thermal hairlines top and bottom -- the same 3px gradient rule the site
-   header uses -- so the band reads as a deliberate divider even though it
-   shares a tone with the Social section below it. */
-.thermogram::before,
-.thermogram::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--gradient-thermogram);
-}
-.thermogram::before { top: 0; }
-.thermogram::after { bottom: 0; }
+.social-layout .carousel { max-width: 100%; margin: 0; }
+.thermogram { min-width: 0; }
 .thermogram-heading {
-  margin: 0;
+  margin: 0 0 1.25rem;
   text-align: center;
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 0.95rem;
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--blue-500);
 }
 .thermo-plot {
-  --thermo-size: 46px;  /* face diameter; keep in sync with DOT_GAP in team.astro */
-  --thermo-lane: 54px;  /* vertical step between rows. MUST be >= --thermo-size,
-                           or two people at the same temperature overlap. */
-  --thermo-axis: 34px;  /* the 8px bar plus the tick labels beneath it */
-  --thermo-rise: 26px;  /* clearance between the bar and the lowest row of faces */
+  --thermo-axis-len: 420px;  /* keep in sync with AXIS_LENGTH in team.astro */
+  --thermo-size: 40px;       /* face diameter; DOT_GAP in team.astro is this + air */
+  --thermo-lane: 46px;       /* horizontal step between dodge lanes */
+  --thermo-labels: 40px;     /* room for the tick labels left of the bar */
+  --thermo-gap: 26px;        /* clearance between the bar and the first lane */
   position: relative;
-  max-width: 860px;     /* keep in sync with STRIP_WIDTH in team.astro */
-  margin: 2rem auto 0;
-  height: calc(
-    var(--thermo-axis) + var(--thermo-rise)
-    + (var(--thermo-rows) - 1) * var(--thermo-lane) + var(--thermo-size)
+  height: var(--thermo-axis-len);
+  width: calc(
+    var(--thermo-labels) + 8px + var(--thermo-gap)
+    + (var(--thermo-lanes) - 1) * var(--thermo-lane) + var(--thermo-size)
   );
+  margin: 0 auto;
 }
 .thermo-axis {
   position: absolute;
-  left: 0;
-  right: 0;
+  left: var(--thermo-labels);
+  top: 0;
   bottom: 0;
-  height: var(--thermo-axis);
+  width: 8px;
 }
 .thermo-bar {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 8px;
+  inset: 0;
   border-radius: 4px;
-  background: var(--gradient-thermogram);
+  background: var(--gradient-thermogram-v);
 }
 .thermo-tick {
   position: absolute;
-  top: 15px;
-  transform: translateX(-50%);
+  right: calc(100% + 8px);   /* just left of the bar */
+  transform: translateY(50%);
   font-family: var(--font-display);
   font-size: 0.75rem;
   letter-spacing: 0.04em;
@@ -432,27 +423,35 @@ h2.social-heading {
 }
 .thermo-dot {
   position: absolute;
-  left: 0;
-  bottom: calc(var(--thermo-axis) + var(--thermo-rise) + var(--row) * var(--thermo-lane));
+  left: calc(var(--thermo-labels) + 8px + var(--thermo-gap) + var(--lane) * var(--thermo-lane));
+  /* `bottom` is set inline as a percentage of the axis; this centres the face
+     on that line rather than hanging it above */
+  transform: translateY(50%);
   width: var(--thermo-size);
   height: var(--thermo-size);
-  transform: translateX(-50%);
 }
+/* Stems sit in their own layer *below* every face, so the leader line of a
+   face in an outer lane passes behind the faces it crosses rather than being
+   drawn across them. .thermo-dot has z-index:auto, so these z-indexes are
+   compared across all the dots rather than only within one. */
 .thermo-stem {
   position: absolute;
-  left: 50%;
-  top: 100%;
-  width: 2px;
-  margin-left: -1px;
-  /* reaches from the underside of the face down to the top of the bar */
-  height: calc(var(--thermo-rise) + var(--row) * var(--thermo-lane));
-  background: linear-gradient(var(--dot-color), rgba(20, 22, 44, 0.12));
+  right: 100%;
+  top: 50%;
+  z-index: 0;
+  height: 2px;
+  margin-top: -1px;
+  /* reaches from the face back to the edge of the bar */
+  width: calc(var(--thermo-gap) + var(--lane) * var(--thermo-lane));
+  background: linear-gradient(to left, var(--dot-color), rgba(20, 22, 44, 0.12));
 }
 .thermo-face {
   position: absolute;
   inset: 0;
+  z-index: 1;
   border-radius: 50%;
   overflow: hidden;
+  background: var(--bg-alt);
   box-shadow: 0 0 0 3px var(--dot-color), 0 2px 10px rgba(5, 8, 43, 0.15);
   transition: transform 0.2s ease;
 }
@@ -470,11 +469,12 @@ h2.social-heading {
   justify-content: center;
   background: var(--dot-color);
   font-family: var(--font-display);
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   color: #fff;
 }
 .thermo-caption {
   position: absolute;
+  z-index: 2;
   bottom: calc(100% + 10px);
   left: 50%;
   display: flex;
@@ -516,13 +516,10 @@ h2.social-heading {
   .thermo-caption { transition: none; }
   .thermo-dot:hover .thermo-face { transform: none; }
 }
-/* Narrow screens shrink the faces, but the collision pass in team.astro ran
-   against the 860px layout -- below that they read as a cluster rather than a
-   clean swarm, which is why the caption isn't the only way to read a value:
-   position against the labelled bar carries it too. */
-@media (max-width: 700px) {
-  .thermo-plot { --thermo-size: 30px; --thermo-lane: 38px; --thermo-rise: 20px; }
-  .thermo-tick { font-size: 0.68rem; }
+/* Stack the two columns before the carousel gets too narrow to read. */
+@media (max-width: 820px) {
+  .social-layout { grid-template-columns: 1fr; gap: 2rem; }
+  .social-layout .carousel { margin: 0 auto; }
 }
 
 /* Social — rotating photo carousel on the team page */
