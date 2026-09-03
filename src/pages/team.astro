@@ -381,23 +381,31 @@ if (sleepers.length) {
       slides.forEach((s, i) => s.classList.toggle('is-active', i === index));
       dots.forEach((d, i) => d.classList.toggle('is-active', i === index));
     };
+    const stop = () => {
+      window.clearInterval(timer);
+      timer = undefined;
+    };
+    // Clears before it sets, which matters because mouseleave is bound straight
+    // to this and can fire without a matching mouseenter -- if the pointer is
+    // already over the carousel when the script binds, or when it leaves the
+    // window. That second call used to leave the first interval running
+    // forever, and two overlapping timers advanced the slides at uneven gaps.
     const start = () => {
+      stop();
       timer = window.setInterval(() => show(index + 1), INTERVAL);
       timers.push(timer);
     };
-    const stop = () => window.clearInterval(timer);
-    const restart = () => { stop(); start(); };
 
     carousel.querySelectorAll('[data-step]').forEach((btn) => {
       btn.addEventListener('click', () => {
         show(index + Number(btn.dataset.step));
-        restart();
+        start();
       });
     });
     dots.forEach((dot) => {
       dot.addEventListener('click', () => {
         show(Number(dot.dataset.dot));
-        restart();
+        start();
       });
     });
 
