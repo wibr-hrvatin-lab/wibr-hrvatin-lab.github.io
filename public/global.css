@@ -530,28 +530,17 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   color: var(--dot-color);
   opacity: 0;
 }
-/* Big, then medium, then small, each drifting further than the last and a
-   third of the cycle behind it, so only about one is in the air at a time.
-   These delays were being thrown away until the shorthand below was split
-   into longhands -- see the note there. */
-.thermo-zzz span:nth-child(1) {
-  font-size: 1.15rem;
-  animation-delay: 0s;
-  --zx: 15px;
-  --zy: -24px;
-}
-.thermo-zzz span:nth-child(2) {
-  font-size: 0.85rem;
-  animation-delay: 0.9s;
-  --zx: 26px;
-  --zy: -40px;
-}
-.thermo-zzz span:nth-child(3) {
-  font-size: 0.62rem;
-  animation-delay: 1.8s;
-  --zx: 35px;
-  --zy: -54px;
-}
+/* Big, then medium, then small, each a third of the cycle behind the last.
+   They all travel the same distance in the same time, which is the whole
+   point: they used to drift 24px, 40px and 54px on a shared 2.7s cycle, so
+   the small one covered its path more than twice as fast as the big one and
+   the three visibly moved at different speeds. Same path, same duration,
+   same speed -- only the size and the timing differ.
+   The delays were being thrown away until the shorthand below was split into
+   longhands; see the note there. */
+.thermo-zzz span:nth-child(1) { font-size: 1.15rem; animation-delay: 0s; }
+.thermo-zzz span:nth-child(2) { font-size: 0.85rem; animation-delay: 0.8s; }
+.thermo-zzz span:nth-child(3) { font-size: 0.62rem; animation-delay: 1.6s; }
 /* Longhands, not the `animation` shorthand. The shorthand resets every
    sub-property it omits, so `animation: ... infinite` here was setting
    animation-delay back to 0s -- and this selector outspecifies the
@@ -559,7 +548,7 @@ h2.outside-heading { margin: 0 0 1.75rem; }
    the delays were written. That is what kept them looking stacked. */
 .thermo-dot:hover .thermo-zzz span {
   animation-name: thermo-snooze;
-  animation-duration: 2.7s;
+  animation-duration: 2.4s;
   animation-timing-function: ease-out;
   animation-iteration-count: infinite;
 }
@@ -567,7 +556,7 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   0%   { opacity: 0; transform: translate(0, 0) rotate(-12deg); }
   15%  { opacity: 1; }
   65%  { opacity: 1; }
-  100% { opacity: 0; transform: translate(var(--zx), var(--zy)) rotate(12deg); }
+  100% { opacity: 0; transform: translate(28px, -44px) rotate(12deg); }
 }
 /* Model systems: two ringed circles filling the block left of the tick
    labels, right-aligned so they sit as close to the labels as they can. One
@@ -613,6 +602,9 @@ h2.outside-heading { margin: 0 0 1.75rem; }
 .thermo-animal-glyph {
   font-size: 1.05rem;
   line-height: 1;
+  /* emoji ink sits high in its line box, so flex centring leaves it looking
+     a couple of px above centre in the circle */
+  transform: translateY(1.5px);
   /* emoji are multicolour glyphs, so `color` does nothing to them -- desaturating
      is the only way to get them to sit with the black-and-white photos */
   filter: grayscale(1);
