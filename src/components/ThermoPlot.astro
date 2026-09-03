@@ -1,0 +1,94 @@
+---
+/*
+  The thermogram plot: gradient bar, tick labels, the model-system circles left
+  of it and the beeswarm of faces right of it. Pulled out of team.astro so the
+  Ambient and Internal panels can each render one -- they are the same chart for
+  now, and duplicating this much markup inline would guarantee they drift apart.
+
+  Everything positional is computed by the caller and arrives as props, because
+  the lane assignment has to agree with the CSS custom properties in
+  global.css (see the AXIS_LENGTH / --thermo-axis-len contract there).
+*/
+interface Props {
+  dots: any[];
+  ticks: { temp: number; fraction: number }[];
+  lanes: number;
+  species: { name: string; glyph?: string; art?: boolean }[];
+  showRoomTemp: boolean;
+  roomFraction: number;
+  roomColor: string;
+  roomTempF: number;
+}
+import Tardigrade from './Tardigrade.astro';
+
+const { dots, ticks, lanes, species, showRoomTemp, roomFraction, roomColor, roomTempF } = Astro.props;
+---
+<div
+  class="thermo-plot"
+  style={`--thermo-lanes: ${lanes}; --thermo-species: ${showRoomTemp ? species.length : 0}`}
+>
+  <div class="thermo-axis" aria-hidden="true">
+    <div class="thermo-bar"></div>
+    {ticks.map((t) => (
+      <span class="thermo-tick" style={`bottom: ${(t.fraction * 100).toFixed(2)}%`}>
+        {t.temp}&deg;F
+      </span>
+    ))}
+  </div>
+  {showRoomTemp && (
+    <div
+      class="thermo-animals"
+      style={`bottom: ${(roomFraction * 100).toFixed(2)}%; --dot-color: ${roomColor}`}
+    >
+      <span class="thermo-stem" aria-hidden="true"></span>
+      {species.map((sp) => (
+        <span class="thermo-animal">
+          <span class:list={["thermo-animal-glyph", { "is-art": sp.art }]} aria-hidden={!sp.art}>
+            {sp.art ? <Tardigrade /> : sp.glyph}
+          </span>
+          <span class="thermo-caption">
+            <strong>{sp.name}</strong>
+            <span class="thermo-temp">sleep at {Math.round(roomTempF)}&deg;F</span>
+          </span>
+        </span>
+      ))}
+    </div>
+  )}
+  {dots.map(({ member, fraction, lane, face, color }) => (
+    <div
+      class="thermo-dot"
+      style={`bottom: ${(fraction * 100).toFixed(2)}%; --lane: ${lane}; --dot-color: ${color}`}
+    >
+      <span class="thermo-stem" aria-hidden="true"></span>
+      {/* the face gets its own wrapper because the photo carries an
+          inline scale() for its crop, which would win over any
+          transform this stylesheet tried to apply on hover */}
+      <span class="thermo-face">
+        {face ? (
+          <img
+            src={face.src}
+            alt=""
+            loading="lazy"
+            style={`object-position: ${face.position}; transform: scale(${face.zoom})`}
+          />
+        ) : (
+          <span class="thermo-initials" aria-hidden="true">
+            {member.data.name.split(' ').map((w) => w[0]).join('')}
+          </span>
+        )}
+      </span>
+      {/* Outside .thermo-face on purpose: the face clips itself to a
+          circle with overflow: hidden, so z's drawn inside it would
+          be cut off at the edge. */}
+      <span class="thermo-zzz" aria-hidden="true">
+        <span>z</span><span>z</span><span>z</span>
+      </span>
+      {/* Hidden until hover, but kept in the DOM as text rather than a
+          title attribute so screen readers and touch users still get it. */}
+      <span class="thermo-caption">
+        <strong>{member.data.name}</strong>
+        <span class="thermo-temp">sleeps at {member.data.sleepTemp}&deg;F</span>
+      </span>
+    </div>
+  ))}
+</div>

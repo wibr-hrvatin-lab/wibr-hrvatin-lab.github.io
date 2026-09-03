@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import Tardigrade from '../components/Tardigrade.astro';
+import ThermoPlot from '../components/ThermoPlot.astro';
 import { getCollection } from 'astro:content';
 
 const isDev = import.meta.env.DEV;
@@ -144,6 +144,13 @@ const showRoomTemp = roomFraction >= 0 && roomFraction <= 1;
 // ringed in the colour of their own place on the scale, exactly as the faces are
 const roomColor = sampleThermal(Math.min(Math.max(roomFraction, 0), 1));
 
+// The two panels. Internal temperature is a copy of ambient for now -- when it
+// gets its own data, only this list and the props passed to <ThermoPlot> change.
+const VIEWS = [
+  { key: 'ambient', label: 'Ambient temperature' },
+  { key: 'internal', label: 'Internal temperature' },
+];
+
 const TICK_STEP = 5;
 const ticks = [];
 if (sleepers.length) {
@@ -278,76 +285,41 @@ if (sleepers.length) {
           )}
 
           {thermoDots.length > 0 && (
-          <div class="thermogram">
+          {/* Closed until a view is picked, which makes the chart depend on
+              the toggle script below. A <noscript> override was tried and
+              dropped: Astro hoists and scopes <style> out of the template, so
+              it risked applying unconditionally and pinning the panel open. */}
+          <div class="thermogram" data-thermo>
             {/* Deliberately a <p>, not a heading: h1-h3 are the display face
                 sitewide, and this line is meant to be the body serif. */}
             <p class="thermo-question">What temperature does our lab like to sleep at?</p>
-            <div
-              class="thermo-plot"
-              style={`--thermo-lanes: ${thermoLanes}; --thermo-species: ${showRoomTemp ? MODEL_SYSTEMS.length : 0}`}
-            >
-              <div class="thermo-axis" aria-hidden="true">
-                <div class="thermo-bar"></div>
-                {ticks.map((t) => (
-                  <span class="thermo-tick" style={`bottom: ${(t.fraction * 100).toFixed(2)}%`}>
-                    {t.temp}&deg;F
-                  </span>
-                ))}
-              </div>
-              {showRoomTemp && (
-                <div
-                  class="thermo-animals"
-                  style={`bottom: ${(roomFraction * 100).toFixed(2)}%; --dot-color: ${roomColor}`}
+            <div class="thermo-switch">
+              {VIEWS.map((v) => (
+                <button
+                  type="button"
+                  class="thermo-switch-btn"
+                  data-view={v.key}
+                  aria-pressed="false"
                 >
-                  <span class="thermo-stem" aria-hidden="true"></span>
-                  {MODEL_SYSTEMS.map((sp) => (
-                    <span class="thermo-animal">
-                      <span class:list={["thermo-animal-glyph", { "is-art": sp.art }]} aria-hidden={!sp.art}>
-                        {sp.art ? <Tardigrade /> : sp.glyph}
-                      </span>
-                      <span class="thermo-caption">
-                        <strong>{sp.name}</strong>
-                        <span class="thermo-temp">sleep at {Math.round(roomTempF)}&deg;F</span>
-                      </span>
-                    </span>
-                  ))}
-                </div>
-              )}
-              {thermoDots.map(({ member, fraction, lane, face, color }) => (
-                <div
-                  class="thermo-dot"
-                  style={`bottom: ${(fraction * 100).toFixed(2)}%; --lane: ${lane}; --dot-color: ${color}`}
-                >
-                  <span class="thermo-stem" aria-hidden="true"></span>
-                  {/* the face gets its own wrapper because the photo carries an
-                      inline scale() for its crop, which would win over any
-                      transform this stylesheet tried to apply on hover */}
-                  <span class="thermo-face">
-                    {face ? (
-                      <img
-                        src={face.src}
-                        alt=""
-                        loading="lazy"
-                        style={`object-position: ${face.position}; transform: scale(${face.zoom})`}
-                      />
-                    ) : (
-                      <span class="thermo-initials" aria-hidden="true">
-                        {member.data.name.split(' ').map((w) => w[0]).join('')}
-                      </span>
-                    )}
-                  </span>
-                  {/* Outside .thermo-face on purpose: the face clips itself to a
-                      circle with overflow: hidden, so z's drawn inside it would
-                      be cut off at the edge. */}
-                  <span class="thermo-zzz" aria-hidden="true">
-                    <span>z</span><span>z</span><span>z</span>
-                  </span>
-                  {/* Hidden until hover, but kept in the DOM as text rather than a
-                      title attribute so screen readers and touch users still get it. */}
-                  <span class="thermo-caption">
-                    <strong>{member.data.name}</strong>
-                    <span class="thermo-temp">sleeps at {member.data.sleepTemp}&deg;F</span>
-                  </span>
+                  {v.label}
+                </button>
+              ))}
+            </div>
+            {/* Both panels are the same chart for now. The inactive one carries
+                [hidden], which also stops its face photos loading. */}
+            <div class="thermo-views" aria-hidden="true">
+              {VIEWS.map((v) => (
+                <div class="thermo-view" data-view={v.key} hidden>
+                  <ThermoPlot
+                    dots={thermoDots}
+                    ticks={ticks}
+                    lanes={thermoLanes}
+                    species={MODEL_SYSTEMS}
+                    showRoomTemp={showRoomTemp}
+                    roomFraction={roomFraction}
+                    roomColor={roomColor}
+                    roomTempF={roomTempF}
+                  />
                 </div>
               ))}
             </div>
@@ -422,11 +394,45 @@ if (sleepers.length) {
     start();
   });
 
+  // Thermogram: closed until one of Ambient / Internal is picked, then the head
+  // rises and that panel opens. It never closes again -- picking the other one
+  // just swaps which view is shown.
+  const SLIDE_MS = 500; // keep in step with the .thermogram transition
+
+  const setUpThermograms = () => document.querySelectorAll('[data-thermo]').forEach((panel) => {
+    if (panel.dataset.ready) return;
+    panel.dataset.ready = 'true';
+
+    const buttons = [...panel.querySelectorAll('.thermo-switch-btn')];
+    const views = [...panel.querySelectorAll('.thermo-view')];
+    const shell = panel.querySelector('.thermo-views');
+    if (!buttons.length || !views.length) return;
+
+    buttons.forEach((button) => button.addEventListener('click', () => {
+      const opening = !panel.classList.contains('is-open');
+      panel.classList.add('is-open');
+      shell.removeAttribute('aria-hidden');
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      views.forEach((v) => { v.hidden = v.dataset.view !== button.dataset.view; });
+      // the views stay clipped until the slide finishes, or the chart would be
+      // seen outside its row on the way open; see .is-settled
+      if (opening) {
+        timers.push(window.setTimeout(() => panel.classList.add('is-settled'), SLIDE_MS + 20));
+      }
+    }));
+  });
+
   setUpCarousels();
+  setUpThermograms();
   // With view transitions the page swaps without re-running this module, so
   // re-bind on navigation and drop the timers of the page being replaced.
-  document.addEventListener('astro:page-load', setUpCarousels);
+  document.addEventListener('astro:page-load', () => {
+    setUpCarousels();
+    setUpThermograms();
+  });
   document.addEventListener('astro:before-swap', () => {
+    // clearInterval also cancels timeouts, and the thermogram's settle timer
+    // is parked in here alongside the carousel intervals
     while (timers.length) window.clearInterval(timers.pop());
   });
 </script>

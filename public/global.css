@@ -372,16 +372,80 @@ h2.outside-heading {
    only here, not on the team cards above. */
 
 h2.outside-heading { margin: 0 0 1.75rem; }
+.thermogram.is-open { grid-template-rows: 0fr auto auto 0fr 1fr; }
+
 .thermo-question {
   /* no font-family: inheriting the body serif is the point */
-  margin: 0 0 1rem;
+  grid-row: 2;
+  margin: 0;
   text-align: center;
   /* evens the lines out instead of letting the last word wrap on its own */
   text-wrap: balance;
   color: #fff;
-  font-size: 1.05rem;
+  /* bigger while it is the only thing in the panel, then settling to 1.15rem
+     -- itself a notch up from the 1.05rem it used to sit at */
+  font-size: 1.35rem;
   line-height: 1.35;
+  transition: font-size 0.45s ease;
 }
+.thermogram.is-open .thermo-question { font-size: 1.15rem; }
+
+/* Ambient / Internal. Full-size buttons under the question while closed,
+   shrinking to a compact pair as the head rises. */
+.thermo-switch {
+  grid-row: 3;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 1.1rem 0 0;
+  transition: margin 0.5s ease;
+}
+.thermogram.is-open .thermo-switch { margin: 0.55rem 0 0.85rem; }
+.thermo-switch-btn {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s,
+              font-size 0.45s ease, padding 0.45s ease;
+}
+.thermo-switch-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: var(--blue-500);
+}
+.thermo-switch-btn[aria-pressed="true"] {
+  background: #fff;
+  border-color: #fff;
+  color: var(--ink);
+}
+.thermogram.is-open .thermo-switch-btn {
+  font-size: 0.78rem;
+  padding: 0.35rem 0.9rem;
+}
+
+.thermo-views {
+  grid-row: 5;
+  display: grid;
+  min-height: 0;
+  /* clipped so the chart does not spill out of the 0fr row while closed, or
+     during the opening slide. .is-settled lifts it once that has finished --
+     the hover captions overflow the plot on purpose and would be cut off. */
+  overflow: hidden;
+}
+.thermogram.is-settled .thermo-views { overflow: visible; }
+.thermo-view {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* after the display: flex above, or [hidden] would not take effect */
+.thermo-view[hidden] { display: none; }
 
 /* Carousel left, thermogram right. The carousel column is deliberately capped
    near the native width of the social photos (~600px): at the old full-width
@@ -394,10 +458,11 @@ h2.outside-heading { margin: 0 0 1.75rem; }
    The axis being fluid is safe only because the beeswarm assigns slots against
    AXIS_LENGTH = a *floor* on the axis rather than a typical length -- a longer
    axis just spreads the faces further apart, so slots packed for the floor
-   never overlap above it. The layout's real axis runs ~260-305px (the carousel
-   is only so tall); the floor is set at 230px for headroom, and .thermo-plot's
-   min-height enforces it. Keep it equal to AXIS_LENGTH in team.astro. Both the
-   floor and the real range land on four lanes, so no width is wasted. */
+   never overlap above it. The layout's real axis runs ~230-280px -- the
+   carousel caps its height, and the question and switch above it take ~75px of
+   what is left. .thermo-plot's min-height is the floor; keep it equal to
+   AXIS_LENGTH in team.astro. 230px is not slack, it is the cliff edge: at 220px
+   these ten sleepers need a sixth lane. */
 /* Even columns, down from 1.6/1 and then 1.25/1. The chart's width is set by
    the densest 2 F of the distribution, so every added sleeper in that cluster
    takes width from the carousel: ten sleepers need five lanes, and five lanes
@@ -425,8 +490,16 @@ h2.outside-heading { margin: 0 0 1.75rem; }
    the other. */
 .thermogram {
   min-width: 0;
-  display: flex;
-  flex-direction: column;
+  /* Five rows, two of them empty spacers, with the children placed explicitly:
+       1  spacer  |  2  question  |  3  switch  |  4  spacer  |  5  views
+     Closed, the spacers are 1fr and the views 0fr, which centres the question
+     and switch in the panel. Open, the spacers collapse and the views take the
+     slack -- so the head rises to the top and the chart opens beneath it.
+     Animating grid-template-rows is what makes that a slide rather than a jump;
+     where that is unsupported it simply snaps, which is still usable. */
+  display: grid;
+  grid-template-rows: 1fr auto auto 1fr 0fr;
+  transition: grid-template-rows 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
   padding: 1.25rem;
   border-radius: 10px;
   background: linear-gradient(165deg, #0d1544, #05082b 62%);
@@ -723,6 +796,10 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   transform: translateX(-50%) translateY(0);
 }
 @media (prefers-reduced-motion: reduce) {
+  .thermogram,
+  .thermo-question,
+  .thermo-switch,
+  .thermo-switch-btn,
   .thermo-face,
   .thermo-caption { transition: none; }
   .thermo-dot:hover .thermo-face { transform: none; }
@@ -733,9 +810,11 @@ h2.outside-heading { margin: 0 0 1.75rem; }
 /* Stack the two columns before the right column gets narrower than the plot's
    own width, and before the box's contents outgrow the carousel's height and
    leave the bar stopping short of the carousel's bottom edge. The third model
-   sleeper took the plot to 414px, which is what binds: the column gives it that
-   much down to about 1030px. */
-@media (max-width: 1040px) {
+   panel's header is what binds now, not the plot's 426px width: the question
+   plus the Ambient/Internal switch cost ~75px above the axis, so the box needs
+   a carousel about 348px tall to keep the axis at its 230px floor, and it stops
+   getting one below ~1130px. */
+@media (max-width: 1140px) {
   .social-layout { grid-template-columns: 1fr; gap: 2rem; }
   .social-layout .carousel { margin: 0 auto; }
   /* stacked, nothing is driving the row height any more, so give the axis a
