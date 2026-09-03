@@ -7,6 +7,6 @@ paper:
   citation: "Martinez et al., bioRxiv, 2025"
 images:
   - src: /images/news/science-brain.png
-    position: 100.0% 50.0%
+    position: 0.0% 0.0%
     zoom: 1
 ---
