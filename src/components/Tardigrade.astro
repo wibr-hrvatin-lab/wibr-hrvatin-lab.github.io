@@ -1,0 +1,33 @@
+---
+/*
+  A tardigrade, for the model-system markers on the team page's thermogram.
+  Drawn rather than borrowed: Unicode has no tardigrade, and the microbe glyph
+  that stood in for one is a different organism entirely.
+
+  Deliberately a bold silhouette with widely separated legs and one oversized
+  eye. It renders at 24px, where the row of stubby clawed legs is the only
+  detail that survives -- that row is what reads as "water bear", so anything
+  finer (segment creases, a mouth) was drawn, checked at size, and dropped.
+  Greys rather than currentColor, to sit with the greyscaled emoji beside it.
+*/
+const BODY = '#525252';
+const DARK = '#262626';
+const LEGS = [32, 50, 68];
+---
+<svg viewBox="0 0 100 100" role="img" aria-label="Tardigrade" focusable="false">
+  {/* legs go down first, so the body paints over their tops */}
+  {LEGS.map((cx) => (
+    <>
+      <rect x={cx - 7} y="54" width="14" height="24" rx="6" fill={BODY} />
+      <ellipse cx={cx - 4} cy="76" rx="2.5" ry="4" fill={DARK} />
+      <ellipse cx={cx + 4} cy="76" rx="2.5" ry="4" fill={DARK} />
+    </>
+  ))}
+  <rect x="76" y="54" width="14" height="21" rx="6" fill={BODY} />
+  <ellipse cx="79" cy="73" rx="2.5" ry="4" fill={DARK} />
+  <ellipse cx="86.5" cy="73" rx="2.5" ry="4" fill={DARK} />
+  <ellipse cx="55" cy="47" rx="39" ry="21" fill={BODY} />
+  <ellipse cx="26" cy="48" rx="18" ry="15" fill={BODY} />
+  <ellipse cx="21.5" cy="44.5" rx="4.5" ry="4.5" fill="#fafafa" />
+  <ellipse cx="21.5" cy="44.5" rx="2.5" ry="2.5" fill={DARK} />
+</svg>

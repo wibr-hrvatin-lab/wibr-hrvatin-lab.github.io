@@ -623,6 +623,18 @@ h2.outside-heading { margin: 0 0 1.75rem; }
      is the only way to get them to sit with the black-and-white photos */
   filter: grayscale(1);
 }
+/* The drawn tardigrade needs neither: an SVG is centred by its own viewBox, and
+   it is already drawn in greys. 24px of the 30px circle -- the legs stop
+   reading as legs much below that. */
+.thermo-animal-glyph.is-art {
+  transform: none;
+  filter: none;
+}
+.thermo-animal-glyph svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
 .thermo-animal .thermo-caption { bottom: calc(100% + 8px); }
 .thermo-animal:hover .thermo-caption { opacity: 1; transform: translateX(-50%) translateY(0); }
 .thermo-face {

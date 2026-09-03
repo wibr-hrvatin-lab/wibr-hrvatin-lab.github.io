@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Tardigrade from '../components/Tardigrade.astro';
 import { getCollection } from 'astro:content';
 
 const isDev = import.meta.env.DEV;
@@ -124,12 +125,12 @@ const thermoLanes = thermoDots.length ? Math.max(...thermoDots.map((d) => d.lane
 // own row, and rows this close together would overlap and collide with the
 // 70 F tick, so it would want lane dodging like the faces have.
 const ROOM_TEMP_C = 22;   // the real datum; the caption shows it rounded, in F
-// No tardigrade exists in Unicode; the microbe glyph is the nearest stand-in
-// for a microscopic animal.
+// Unicode has no tardigrade, so that one is drawn -- see components/Tardigrade.
+// The other two are emoji, greyscaled in CSS to sit with the drawing.
 const MODEL_SYSTEMS = [
   { name: 'Mice', glyph: '\u{1F42D}' },
   { name: 'Hamsters', glyph: '\u{1F439}' },
-  { name: 'Tardigrades', glyph: '\u{1F9A0}' },
+  { name: 'Tardigrades', art: true },
 ];
 const roomTempF = (ROOM_TEMP_C * 9) / 5 + 32;
 const roomFraction = sleepers.length ? fractionOf(roomTempF) : -1;
@@ -295,7 +296,9 @@ if (sleepers.length) {
                   <span class="thermo-stem" aria-hidden="true"></span>
                   {MODEL_SYSTEMS.map((sp) => (
                     <span class="thermo-animal">
-                      <span class="thermo-animal-glyph" aria-hidden="true">{sp.glyph}</span>
+                      <span class:list={["thermo-animal-glyph", { "is-art": sp.art }]} aria-hidden={!sp.art}>
+                        {sp.art ? <Tardigrade /> : sp.glyph}
+                      </span>
                       <span class="thermo-caption">
                         <strong>{sp.name}</strong>
                         <span class="thermo-temp">sleep at {Math.round(roomTempF)}&deg;F</span>
