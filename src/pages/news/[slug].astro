@@ -12,15 +12,18 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await post.render();
+// titles may carry <em> for a journal or programme name; the document title is
+// plain text, so tags would show up literally in the browser tab
+const plainTitle = post.data.title.replace(/<[^>]+>/g, '');
 ---
-<Base title={post.data.title}>
+<Base title={plainTitle}>
   <section class="hero">
     <div class="wrap">
       <p><a href="/news/">&larr; Back to news</a></p>
       <time datetime={post.data.date.toISOString()}>
         {post.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
       </time>
-      <h1>{post.data.title}</h1>
+      <h1 set:html={post.data.title} />
     </div>
   </section>
   <section class="block">
@@ -28,7 +31,14 @@ const { Content } = await post.render();
       {post.data.images.map((img) => <img src={img.src} alt="" loading="lazy" style="max-width: 100%; border-radius: 4px; margin-bottom: 1rem;" />)}
       <Content />
       {post.data.link && (
-        <p><a href={post.data.link} target="_blank" rel="noopener">Read the full article &rarr;</a></p>
+        <p><a href={post.data.link} target="_blank" rel="noopener">Click to read more &rarr;</a></p>
+      )}
+      {post.data.paper && (
+        <p>
+          <a href={post.data.paper.link} target="_blank" rel="noopener">
+            Click to read the paper ({post.data.paper.citation}) &rarr;
+          </a>
+        </p>
       )}
     </div>
   </section>

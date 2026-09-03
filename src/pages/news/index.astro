@@ -11,17 +11,9 @@ const posts = (await getCollection('news')).sort((a, b) => b.data.date - a.data.
   <section class="block">
     <div class="wrap">
       <div class="news-grid">
-        {posts.map((post) => {
-          // an <a> when the post links out, a plain <div> when it does not
-          const Frame = post.data.link ? 'a' : 'div';
-          return (
+        {posts.map((post) => (
           <div class="news-card" data-photo-card>
-            <Frame
-              class:list={["news-thumb", { "no-photo": !post.data.images[0] }]}
-              href={post.data.link}
-              target={post.data.link ? '_blank' : undefined}
-              rel={post.data.link ? 'noopener' : undefined}
-            >
+            <div class:list={["news-thumb", { "no-photo": !post.data.images[0] }]}>
               {post.data.images[0] && (
                 <img
                   data-photo-slot="0"
@@ -35,11 +27,21 @@ const posts = (await getCollection('news')).sort((a, b) => b.data.date - a.data.
                 <time datetime={post.data.date.toISOString()}>
                   {post.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
                 </time>
-                <p>{post.data.title}</p>
+                {/* set:html so a title can italicise a journal or programme
+                    name; these strings are lab-authored, not user input */}
+                <p set:html={post.data.title} />
+                {post.data.link && (
+                  <a class="news-more" href={post.data.link} target="_blank" rel="noopener">
+                    Click to read more &rarr;
+                  </a>
+                )}
+                {post.data.paper && (
+                  <a class="news-more" href={post.data.paper.link} target="_blank" rel="noopener">
+                    Click to read the paper ({post.data.paper.citation}) &rarr;
+                  </a>
+                )}
               </div>
-            </Frame>
-            {/* deliberately outside the Frame: a <button> nested inside an <a>
-                is invalid, and this one only exists in dev anyway */}
+            </div>
             {isDev && post.data.images[0] && (
               <button
                 type="button"
@@ -58,8 +60,7 @@ const posts = (await getCollection('news')).sort((a, b) => b.data.date - a.data.
               </button>
             )}
           </div>
-          );
-        })}
+        ))}
       </div>
       <div class="news-archive-link">
         <a href="/news/archive/">News Archive</a>

@@ -933,13 +933,16 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   box-shadow: var(--shadow-card);
 }
 .news-card .news-thumb.no-photo { background: var(--bg-alt); }
-/* the tile is an <a> on posts that link out; it should not pick up link colour
-   or underlines, but it does need a visible keyboard focus ring */
-a.news-thumb { color: inherit; text-decoration: none; }
-a.news-thumb:focus-visible {
-  outline: 2px solid var(--blue-500);
-  outline-offset: 3px;
+.news-overlay .news-more {
+  display: inline-block;
+  margin-top: 0.7rem;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  color: var(--blue-500);
+  text-underline-offset: 2px;
 }
+.news-overlay .news-more:hover { color: var(--navy-900); }
 .news-card .news-thumb img {
   display: block;
   width: 100%;
@@ -953,6 +956,11 @@ a.news-thumb:focus-visible {
   flex-direction: column;
   justify-content: center;
   overflow-y: auto;
+  /* Reserve the scrollbar's width on BOTH sides. Long titles overflow and pull
+     in a scrollbar, which eats into the content box on the right only -- that
+     is what shifted the centred text a few px left on some tiles and not
+     others. Gutters on both edges keep the centring honest either way. */
+  scrollbar-gutter: stable both-edges;
   padding: 1.25rem;
   text-align: center;
   background: rgba(242, 240, 234, 0.86);
