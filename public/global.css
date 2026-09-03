@@ -243,6 +243,12 @@ section.block:has(+ .outside-block) {
   padding-bottom: 0.5rem;
 }
 section.block.outside-block { padding-top: 1.25rem; }
+/* This one section breaks the page's 1080px measure. Both panels were cramped
+   inside it, and 1280px is the useful ceiling rather than an arbitrary one: it
+   puts the carousel at ~596px, which is the social photos' own native width, so
+   they fill the frame without being upscaled and going soft. Wider than this and
+   they would be. */
+.outside-block .wrap { max-width: 1280px; }
 h2.alumni-heading,
 h2.outside-heading {
   text-align: center;
@@ -395,9 +401,13 @@ h2.outside-heading { margin: 0 0 1.75rem; }
 /* Even columns, down from 1.6/1 and then 1.25/1. The chart's width is set by
    the densest 2 F of the distribution, so every added sleeper in that cluster
    takes width from the carousel: ten sleepers need five lanes, and five lanes
-   is 414px. The carousel is ~495px at full width -- still under the social
-   photos' native ~600px, so they are not upscaled, just smaller on screen.
-   This does not scale much further; see the note on --thermo-lanes. */
+   is 426px. Squeezing both into the 1080px page is what made them cramped --
+   .outside-block widens the measure to 1280px, which puts the carousel at
+   ~596px and the axis at ~317px.
+   The face circles deliberately stay 46px. Growing them to 52px tips the swarm
+   to a sixth lane, since the vertical clearance a lane needs is the ring
+   diameter: that costs ~90px, puts the outermost face ~300px from the bar, and
+   stacks the columns below 1200px instead of 1024px. */
 .social-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -432,13 +442,12 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   --thermo-lane: 52px;
   --thermo-labels: 40px;     /* room for the tick labels left of the bar */
   --thermo-gap: 12px;        /* bar edge to the first lane's faces */
-  --thermo-animal: 30px;     /* model-system circles, left of the bar */
+  --thermo-animal: 34px;     /* model-system circles, left of the bar */
   --thermo-animal-gap: 5px;  /* between them */
   /* The block left of the tick labels the model systems occupy. --thermo-species
-     is the count, from the markup, so a fourth one widens this on its own --
-     though the column only has room for about five. 30px rather than the 34px
-     two of them had: three at 34 pushed the plot past what the column can give
-     it even at full width. */
+     is the count, from the markup, so a fourth one widens this on its own.
+     Back up to 34px now that the section has its own wider measure -- they were
+     cut to 30px when three of them had to fit the 1080px page. */
   /* max() because the markup passes a species count of 0 when the markers are
      not drawn at all, which would otherwise leave a negative gutter */
   --thermo-left: max(0px, calc(
