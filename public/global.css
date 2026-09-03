@@ -1066,21 +1066,27 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   margin-top: 2.5rem;
   text-align: center;
 }
+/* Same pill, tracking, hover fill and blue glow as .news-more on the tiles --
+   only the size differs, since this one is the page's main control. Sentence
+   case: no text-transform, so it reads as written. */
 .news-archive-link a {
   display: inline-block;
   padding: 0.75rem 1.5rem;
   border: 2px solid var(--blue-500);
-  border-radius: 4px;
+  border-radius: 999px;
   text-decoration: none;
   color: var(--blue-500);
-  text-transform: uppercase;
   font-size: 0.85rem;
-  letter-spacing: 0.05em;
-  transition: background 0.3s, color 0.3s;
+  letter-spacing: 0.02em;
+  box-shadow: 0 0 0 rgba(2, 120, 205, 0);
+  transition: background 0.3s ease, color 0.3s ease,
+              box-shadow 0.3s ease, transform 0.2s ease;
 }
 .news-archive-link a:hover {
   background: var(--blue-500);
   color: #fff;
+  box-shadow: 0 0 20px 4px rgba(2, 120, 205, 0.4);
+  transform: translateY(-2px);
 }
 
 /* Publications */
