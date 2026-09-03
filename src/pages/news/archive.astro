@@ -9,7 +9,7 @@ const posts = (await getCollection('news')).sort((a, b) => b.data.date - a.data.
 <Base title="News Archive">
   <section class="hero">
     <div class="wrap">
-      <p><a href="/news/">&larr; Back to news</a></p>
+      <p><a class="back-link" href="/news/">&larr; Back to news</a></p>
     </div>
   </section>
   <section class="block">

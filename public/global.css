@@ -117,6 +117,10 @@ h1, h2, h3,
   flex-wrap: wrap;
 }
 .site-header nav a {
+  /* inline-block and relative so the overlay header can hang a gradient bar
+     off ::after in a predictable box; inner pages still use the border */
+  display: inline-block;
+  position: relative;
   text-decoration: none;
   color: var(--ink);
   font-size: 1.25rem;
@@ -148,8 +152,25 @@ h1, h2, h3,
 .site-header.overlay nav a:hover,
 .site-header.overlay nav a[aria-current="page"] {
   color: var(--gold-400);
-  border-bottom-color: var(--gold-400);
 }
+/* The underline on the homepage header is the thermal gradient rather than a
+   flat colour, which a border cannot do -- hence the pseudo-element. It sits
+   exactly where the transparent border-bottom does, so nothing shifts, and it
+   only exists on .overlay: the inner-page header keeps its blue border. */
+.site-header.overlay nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--gradient-thermal);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.site-header.overlay nav a:hover::after,
+.site-header.overlay nav a[aria-current="page"]::after { opacity: 1; }
 
 /* Homepage hero */
 .hero-landing {
@@ -970,20 +991,19 @@ h2.outside-heading { margin: 0 0 1.75rem; }
 .news-card .news-thumb.no-photo { background: var(--bg-alt); }
 /* Buttons rather than links-in-prose. align-self keeps them shrink-wrapped and
    centred instead of stretching to the overlay's full width. */
-/* Pill-shaped like the thermogram switch, but coloured for the light overlay
-   rather than a dark one: blue outline at rest, filling blue with white text
-   on hover, plus a soft blue glow. No text-transform -- the label is written
-   in sentence case and stays that way. Gold is left to the front-page hero and
-   the panel switch. */
-.news-overlay .news-more {
-  align-self: center;
-  margin-top: 0.7rem;
-  padding: 0.4rem 1rem;
+/* One pill for every outline button on the site -- the news tiles, the archive
+   control and the back links. Blue outline at rest, filling blue with white
+   text on hover, plus a soft blue glow. No text-transform: the labels are
+   written in sentence case and stay that way. Gold is left to the front-page
+   hero and the thermogram switch. Only padding and font-size vary below. */
+.news-overlay .news-more,
+.news-archive-link a,
+.back-link {
+  display: inline-block;
   border: 2px solid var(--blue-500);
   border-radius: 999px;
   background: none;
   font-family: var(--font-display);
-  font-size: 0.78rem;
   letter-spacing: 0.02em;
   text-decoration: none;
   color: var(--blue-500);
@@ -991,11 +1011,23 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease,
               box-shadow 0.3s ease, transform 0.2s ease;
 }
-.news-overlay .news-more:hover {
+.news-overlay .news-more:hover,
+.news-archive-link a:hover,
+.back-link:hover {
   background: var(--blue-500);
   color: #fff;
   box-shadow: 0 0 20px 4px rgba(2, 120, 205, 0.4);
   transform: translateY(-2px);
+}
+.news-overlay .news-more {
+  align-self: center;
+  margin-top: 0.7rem;
+  padding: 0.4rem 1rem;
+  font-size: 0.78rem;
+}
+.back-link {
+  padding: 0.4rem 1rem;
+  font-size: 0.78rem;
 }
 /* The paper button carries its citation on a second line rather than swapping
    to it on hover. Tight leading so the two lines read as one control. */
@@ -1066,27 +1098,10 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   margin-top: 2.5rem;
   text-align: center;
 }
-/* Same pill, tracking, hover fill and blue glow as .news-more on the tiles --
-   only the size differs, since this one is the page's main control. Sentence
-   case: no text-transform, so it reads as written. */
+/* the page's main control, so it is the largest of the pills */
 .news-archive-link a {
-  display: inline-block;
   padding: 0.75rem 1.5rem;
-  border: 2px solid var(--blue-500);
-  border-radius: 999px;
-  text-decoration: none;
-  color: var(--blue-500);
   font-size: 0.85rem;
-  letter-spacing: 0.02em;
-  box-shadow: 0 0 0 rgba(2, 120, 205, 0);
-  transition: background 0.3s ease, color 0.3s ease,
-              box-shadow 0.3s ease, transform 0.2s ease;
-}
-.news-archive-link a:hover {
-  background: var(--blue-500);
-  color: #fff;
-  box-shadow: 0 0 20px 4px rgba(2, 120, 205, 0.4);
-  transform: translateY(-2px);
 }
 
 /* Publications */

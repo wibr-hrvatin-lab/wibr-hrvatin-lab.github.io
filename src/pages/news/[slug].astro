@@ -19,7 +19,7 @@ const plainTitle = post.data.title.replace(/<[^>]+>/g, '');
 <Base title={plainTitle}>
   <section class="hero">
     <div class="wrap">
-      <p><a href="/news/">&larr; Back to news</a></p>
+      <p><a class="back-link" href="/news/">&larr; Back to news</a></p>
       <time datetime={post.data.date.toISOString()}>
         {post.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
       </time>
