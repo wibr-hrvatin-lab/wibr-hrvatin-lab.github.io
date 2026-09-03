@@ -530,10 +530,10 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   color: var(--dot-color);
   opacity: 0;
 }
-/* Big, then medium, then small, each drifting further than the last, and a
-   third of the cycle apart so only about one is in the air at a time -- they
-   used to be half a cycle apart on one shared path, which is what stacked
-   them on top of each other. */
+/* Big, then medium, then small, each drifting further than the last and a
+   third of the cycle behind it, so only about one is in the air at a time.
+   These delays were being thrown away until the shorthand below was split
+   into longhands -- see the note there. */
 .thermo-zzz span:nth-child(1) {
   font-size: 1.15rem;
   animation-delay: 0s;
@@ -552,8 +552,16 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   --zx: 35px;
   --zy: -54px;
 }
+/* Longhands, not the `animation` shorthand. The shorthand resets every
+   sub-property it omits, so `animation: ... infinite` here was setting
+   animation-delay back to 0s -- and this selector outspecifies the
+   :nth-child rules above, so all three z's were firing at once however
+   the delays were written. That is what kept them looking stacked. */
 .thermo-dot:hover .thermo-zzz span {
-  animation: thermo-snooze 2.7s ease-out infinite;
+  animation-name: thermo-snooze;
+  animation-duration: 2.7s;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
 }
 @keyframes thermo-snooze {
   0%   { opacity: 0; transform: translate(0, 0) rotate(-12deg); }
@@ -603,9 +611,11 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   box-shadow: 0 0 0 3px var(--dot-color), 0 2px 10px rgba(5, 8, 43, 0.15);
 }
 .thermo-animal-glyph {
-  /* emoji are multicolour glyphs, so this is a size, not a colour */
   font-size: 1.05rem;
   line-height: 1;
+  /* emoji are multicolour glyphs, so `color` does nothing to them -- desaturating
+     is the only way to get them to sit with the black-and-white photos */
+  filter: grayscale(1);
 }
 .thermo-animal .thermo-caption { bottom: calc(100% + 8px); }
 .thermo-animal:hover .thermo-caption { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -907,11 +917,23 @@ h2.outside-heading { margin: 0 0 1.75rem; }
 }
 
 /* Footer */
+/* The thermal rule closes every page as well as opening it -- same 3px
+   full-bleed bar as .site-header's ::after, and it replaces the plain border
+   this used to have rather than sitting alongside it. */
 .site-footer {
-  border-top: 1px solid var(--border);
+  position: relative;
   padding: 2rem 0;
   color: var(--muted);
   font-size: 0.85rem;
+}
+.site-footer::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: var(--gradient-thermal);
 }
 .site-footer p { margin: 0.2rem 0; }
 

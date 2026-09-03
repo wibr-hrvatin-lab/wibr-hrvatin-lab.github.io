@@ -116,7 +116,7 @@ const thermoLanes = thermoDots.length ? Math.max(...thermoDots.map((d) => d.lane
 // tick (71.6 falls between the 70 and 75 marks) instead of sitting on one.
 // Guarded on the fraction so that if the lab's own range ever moves off 22 C,
 // they are dropped rather than drawn off the axis.
-const ROOM_TEMP_C = 22;
+const ROOM_TEMP_C = 22;   // the real datum; the caption shows it rounded, in F
 const MODEL_SYSTEMS = [
   { name: 'Mice', glyph: '\u{1F42D}' },
   { name: 'Hamsters', glyph: '\u{1F439}' },
@@ -285,9 +285,7 @@ if (sleepers.length) {
                       <span class="thermo-animal-glyph" aria-hidden="true">{sp.glyph}</span>
                       <span class="thermo-caption">
                         <strong>{sp.name}</strong>
-                        <span class="thermo-temp">
-                          housed at {ROOM_TEMP_C}&thinsp;&deg;C ({roomTempF.toFixed(1)}&thinsp;&deg;F)
-                        </span>
+                        <span class="thermo-temp">sleep at {Math.round(roomTempF)}&deg;F</span>
                       </span>
                     </span>
                   ))}
