@@ -11,9 +11,17 @@ const posts = (await getCollection('news')).sort((a, b) => b.data.date - a.data.
   <section class="block">
     <div class="wrap">
       <div class="news-grid">
-        {posts.map((post) => (
+        {posts.map((post) => {
+          // an <a> when the post links out, a plain <div> when it does not
+          const Frame = post.data.link ? 'a' : 'div';
+          return (
           <div class="news-card" data-photo-card>
-            <div class:list={["news-thumb", { "no-photo": !post.data.images[0] }]}>
+            <Frame
+              class:list={["news-thumb", { "no-photo": !post.data.images[0] }]}
+              href={post.data.link}
+              target={post.data.link ? '_blank' : undefined}
+              rel={post.data.link ? 'noopener' : undefined}
+            >
               {post.data.images[0] && (
                 <img
                   data-photo-slot="0"
@@ -29,7 +37,9 @@ const posts = (await getCollection('news')).sort((a, b) => b.data.date - a.data.
                 </time>
                 <p>{post.data.title}</p>
               </div>
-            </div>
+            </Frame>
+            {/* deliberately outside the Frame: a <button> nested inside an <a>
+                is invalid, and this one only exists in dev anyway */}
             {isDev && post.data.images[0] && (
               <button
                 type="button"
@@ -48,7 +58,8 @@ const posts = (await getCollection('news')).sort((a, b) => b.data.date - a.data.
               </button>
             )}
           </div>
-        ))}
+          );
+        })}
       </div>
       <div class="news-archive-link">
         <a href="/news/archive/">News Archive</a>

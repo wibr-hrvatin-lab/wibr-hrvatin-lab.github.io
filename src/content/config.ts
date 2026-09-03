@@ -42,6 +42,9 @@ const news = defineCollection({
     title: z.string(),
     date: z.date(),
     images: z.array(newsImage).default([]),
+    // Where a press mention points. Optional -- most posts are lab news with
+    // nowhere to go. When set, the whole tile becomes the link.
+    link: z.string().url().optional(),
   }),
 });
 
