@@ -239,14 +239,22 @@ section.block h2::before,
   background: var(--gradient-thermal);
   margin-bottom: 0.75rem;
 }
-section.block h2.alumni-heading::before { content: none; }
-h2.alumni-heading {
+/* Both of these override section.block:nth-of-type(even) rather than relying
+   on it: the stripe wants to sit on Alumni, which is an odd section. Equal
+   specificity, so they win on source order -- keep them after that rule. */
+section.block.outside-block { background: none; }
+section.block.alumni-block { background: var(--bg-alt); }
+h2.alumni-heading,
+h2.outside-heading {
   text-align: center;
   color: var(--blue-500);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   font-weight: 500;
 }
+/* Both section headings keep their thermal rule, centred over the title. */
+h2.alumni-heading::before,
+h2.outside-heading::before { margin-inline: auto; }
 
 /* Research page — overview up top, then alternating text/image rows */
 .research-overview {
@@ -361,36 +369,7 @@ h2.alumni-heading {
    so a ring and its place on the axis are always the same colour. The rings live
    only here, not on the team cards above. */
 
-/* One dark box holding the whole "Outside of the lab" section: shared title,
-   carousel and thermogram. The fill is a lifted navy rather than --navy-900
-   flat, for two reasons -- flat full-strength navy read as a hole in the page
-   when this panel tried it before, and the cold end of --gradient-thermogram-v
-   *is* --navy-900, so on a flat navy fill the bottom of the temperature bar
-   would disappear into its own background. The bar also gets a hairline ring
-   (see .thermo-bar) to guarantee its silhouette. If you restyle either, check
-   the other. */
-.outside-box {
-  padding: 2rem;
-  border-radius: 10px;
-  background: linear-gradient(165deg, #0d1544, #05082b 62%);
-  border: 1px solid var(--blue-500);
-  box-shadow: 0 6px 30px rgba(5, 8, 43, 0.28);
-}
-/* The carousel is self-contained -- its caption, arrows and dots are all
-   overlaid on the photo in white or black-alpha -- so it needed no recolouring
-   to sit on the dark fill. Only the ticks, stems and question did. */
-h2.outside-heading {
-  margin: 0 0 1.75rem;
-  text-align: center;
-  color: #fff;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-weight: 500;
-}
-/* unlike the other section headings this one keeps its thermal rule, centred
-   over the title -- it is the section's only heading and the box is dark
-   enough that the gradient reads as an accent rather than as clutter */
-h2.outside-heading::before { margin-inline: auto; }
+h2.outside-heading { margin: 0 0 1.75rem; }
 .thermo-question {
   /* no font-family: inheriting the body serif is the point */
   margin: 0 0 1rem;
@@ -409,11 +388,11 @@ h2.outside-heading::before { margin-inline: auto; }
    axis fills whatever the question leaves. The carousel drives rather than
    being driven so the hand-tuned photo crops keep their framing.
    The axis being fluid is safe only because the beeswarm assigns slots against
-   AXIS_LENGTH = the *shortest* axis this layout can produce (~223px, at the
-   900px breakpoint) rather than a typical one -- a longer axis just spreads the
-   faces further apart, so slots computed at the floor never overlap above it.
-   .thermo-plot's min-height is that floor, and has to stay equal to
-   AXIS_LENGTH in team.astro. */
+   AXIS_LENGTH = a *floor* on the axis rather than a typical length -- a longer
+   axis just spreads the faces further apart, so slots packed for the floor
+   never overlap above it. The layout's real minimum is ~255px (just above the
+   960px breakpoint); the floor is set at 230px for headroom, and .thermo-plot's
+   min-height enforces it. Keep it equal to AXIS_LENGTH in team.astro. */
 .social-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
@@ -421,19 +400,36 @@ h2.outside-heading::before { margin-inline: auto; }
 }
 .social-layout.single { grid-template-columns: minmax(0, 1fr); }
 .social-layout .carousel { max-width: 100%; margin: 0; }
-/* No fill of its own any more -- the box around the whole section is the panel
-   now, and a card inside a card read as clutter. */
+/* The dark box, holding only the question and the chart -- the carousel sits
+   outside it on the page. The fill is a lifted navy rather than --navy-900
+   flat, for two reasons: flat full-strength navy read as a hole in the page
+   when this panel tried it before, and the cold end of --gradient-thermogram-v
+   *is* --navy-900, so on a flat navy fill the bottom of the temperature bar
+   would disappear into its own background. The bar also gets a hairline ring
+   (see .thermo-bar) to guarantee its silhouette. If you restyle either, check
+   the other. */
 .thermogram {
   min-width: 0;
   display: flex;
   flex-direction: column;
+  padding: 1.25rem;
+  border-radius: 10px;
+  background: linear-gradient(165deg, #0d1544, #05082b 62%);
+  border: 1px solid var(--blue-500);
+  box-shadow: 0 6px 30px rgba(5, 8, 43, 0.28);
 }
 .thermo-plot {
   --thermo-axis-len: 230px;  /* the floor; keep equal to AXIS_LENGTH in team.astro */
-  --thermo-size: 40px;       /* face diameter; DOT_GAP in team.astro is this + air */
-  --thermo-lane: 46px;       /* horizontal step between dodge lanes */
-  --thermo-labels: 34px;     /* left gutter holding the tick labels */
-  --thermo-gap: 22px;        /* clearance from the bar to the nearest face edge */
+  --thermo-size: 46px;       /* face diameter; +3px of ring, so 52px visible */
+  --thermo-lane: 54px;       /* horizontal step between dodge lanes: 52 + air */
+  --thermo-labels: 28px;     /* left gutter holding the tick labels */
+  /* Bar centre to the nearest face edge. Only 14px, so the ring lands 7px off
+     the bar: the first-slot faces used to sit 15px clear and read as adrift.
+     DOT_GAP in team.astro is 52 to match the visible diameter, and 52 is also
+     the largest value that still packs these eight sleepers into two slots per
+     side on the shortest axis -- 53 needs three, which will not fit the
+     column. Re-check that if the face size changes again. */
+  --thermo-gap: 14px;
   /* half the face area: bar centre out to the outer edge of the widest slot.
      --thermo-max comes from the markup and is the widest |slot| in use. */
   --thermo-half: calc(
@@ -511,20 +507,23 @@ h2.outside-heading::before { margin-inline: auto; }
   z-index: 0;
   height: 2px;
   margin-top: -1px;
-  /* reaches from the face back to the edge of the bar; less the bar's own
-     half-width (4px) so it stops at the bar rather than crossing it */
-  width: calc(var(--thermo-gap) + (var(--mag) - 1) * var(--thermo-lane) - 4px);
+  /* Reaches from the face back to the bar, less 3px rather than the bar's full
+     4px half-width, so it tucks a pixel under the bar instead of leaving a
+     rounding-width hairline gap. The old fade ran out to 14% white, which on
+     navy is invisible -- an outer-slot stem is 64px long and appeared to stop
+     well short of the bar. It now stays visible along its whole length. */
+  width: calc(var(--thermo-gap) + (var(--mag) - 1) * var(--thermo-lane) - 3px);
 }
 /* Faces right of the bar trail their stem leftward and vice versa, so the
    colour always sits at the face end and fades toward the bar. Two rules
    because a custom property cannot flip which edge is anchored. */
 .thermo-dot[data-side="right"] .thermo-stem {
   right: 100%;
-  background: linear-gradient(to left, var(--dot-color), rgba(255, 255, 255, 0.14));
+  background: linear-gradient(to left, var(--dot-color) 30%, rgba(255, 255, 255, 0.6));
 }
 .thermo-dot[data-side="left"] .thermo-stem {
   left: 100%;
-  background: linear-gradient(to right, var(--dot-color), rgba(255, 255, 255, 0.14));
+  background: linear-gradient(to right, var(--dot-color) 30%, rgba(255, 255, 255, 0.6));
 }
 .thermo-face {
   position: absolute;
@@ -603,15 +602,16 @@ h2.outside-heading::before { margin-inline: auto; }
   .thermo-dot:hover .thermo-face { transform: none; }
 }
 /* Stack the two columns before the carousel gets too narrow to read -- and
-   before the right column gets narrower than the plot's own fixed width, which
-   happens just above the old 820px breakpoint now that faces dodge both ways. */
-@media (max-width: 900px) {
+   before the right column gets narrower than the plot's own fixed width. That
+   width is 284px and the box's padding now eats into the column too, so the
+   crossover sits just under 960px. */
+@media (max-width: 960px) {
   .social-layout { grid-template-columns: 1fr; gap: 2rem; }
   .social-layout .carousel { margin: 0 auto; }
   /* stacked, nothing is driving the row height any more, so give the axis a
      comfortable length of its own rather than sitting at the floor */
   .thermo-plot { min-height: 340px; }
-  .outside-box { padding: 1.5rem 1.25rem; }
+  .thermogram { padding: 1.25rem 1rem; }
 }
 
 /* Social — rotating photo carousel on the team page */

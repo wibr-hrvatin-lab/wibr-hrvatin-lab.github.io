@@ -83,11 +83,11 @@ const ringColors = new Map(
 // right-hand column; at eight sleepers, one-sided dodging ran three lanes wide.
 // Distances are px measured against the axis's own length. The axis is fluid
 // (it fills the panel, so the bar ends level with the carousel), so this is
-// deliberately the SHORTEST axis the layout can produce rather than a typical
-// one: slots packed for the floor stay un-overlapped on any longer axis.
-// --thermo-axis-len in global.css enforces that floor as a min-height.
+// deliberately a FLOOR on that length rather than a typical value: slots
+// packed for the floor stay un-overlapped on any longer axis.
+// --thermo-axis-len in global.css enforces the floor as a min-height.
 const AXIS_LENGTH = 230; // keep equal to --thermo-axis-len in global.css
-const DOT_GAP = 46;      // --thermo-size (40px) plus a little air
+const DOT_GAP = 52;      // --thermo-size (46px) plus its 3px ring either side
 const SLOTS = [1, -1, 2, -2, 3, -3, 4, -4, 5, -5];
 const placed = [];
 const thermoDots = sleepers.map((m) => {
@@ -191,9 +191,8 @@ if (sleepers.length) {
   </section>
 
   {(social.length > 0 || thermoDots.length > 0) && (
-    <section class="block">
+    <section class="block outside-block">
       <div class="wrap">
-        <div class="outside-box">
         <h2 class="outside-heading">Outside of the lab</h2>
         <div
           class:list={["social-layout", { single: social.length === 0 || thermoDots.length === 0 }]}
@@ -303,12 +302,11 @@ if (sleepers.length) {
           </div>
         )}
         </div>
-        </div>
       </div>
     </section>
   )}
 
-  <section class="block">
+  <section class="block alumni-block">
     <div class="wrap">
       <h2 class="alumni-heading">Alumni</h2>
       <ul class="alumni-grid">
