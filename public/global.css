@@ -229,16 +229,6 @@ section.block h2 {
   font-size: 1.5rem;
   margin-bottom: 1rem;
 }
-section.block h2::before,
-.topic-text h3::before {
-  content: "";
-  display: block;
-  width: 48px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--gradient-thermal);
-  margin-bottom: 0.75rem;
-}
 /* Both of these override section.block:nth-of-type(even) rather than relying
    on it: the stripe wants to sit on Alumni, which is an odd section. Equal
    specificity, so they win on source order -- keep them after that rule. */
@@ -252,9 +242,6 @@ h2.outside-heading {
   letter-spacing: 0.06em;
   font-weight: 500;
 }
-/* No thermal rule over either section heading. */
-h2.alumni-heading::before,
-h2.outside-heading::before { content: none; }
 
 /* Research page — overview up top, then alternating text/image rows */
 .research-overview {
@@ -374,6 +361,8 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   /* no font-family: inheriting the body serif is the point */
   margin: 0 0 1rem;
   text-align: center;
+  /* evens the lines out instead of letting the last word wrap on its own */
+  text-wrap: balance;
   color: #fff;
   font-size: 1.05rem;
   line-height: 1.35;
@@ -495,9 +484,67 @@ h2.outside-heading { margin: 0 0 1.75rem; }
      sits at z-index 2 so the overshoot is covered rather than drawn across it,
      which means this cannot come apart however the arithmetic rounds. */
   width: calc(var(--thermo-gap) + var(--lane) * var(--thermo-lane) + 8px);
-  /* solid, not fading out toward the bar: the old fade ended at 14% white,
-     invisible on navy, so long stems looked like they stopped short */
-  background: linear-gradient(to left, var(--dot-color) 40%, rgba(255, 255, 255, 0.65));
+  background: var(--dot-color);
+}
+/* Sleep z's drifting off a face's upper-right on hover, in that person's own
+   place on the gradient. Sits above the caption chip (z-index 2) rather than
+   under it: the chip is centred directly over the face, so anything rising off
+   the top with a lower z-index would just disappear behind it. The glow is
+   there because the coldest sleeper's colour is a near-navy blue, which on the
+   navy box would otherwise be all but invisible. */
+.thermo-zzz {
+  position: absolute;
+  left: 78%;
+  bottom: 72%;
+  z-index: 3;
+  pointer-events: none;
+}
+.thermo-zzz span {
+  position: absolute;
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--dot-color);
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.45);
+  opacity: 0;
+}
+.thermo-zzz span:nth-child(1) { font-size: 0.7rem; animation-delay: 0s; }
+.thermo-zzz span:nth-child(2) { font-size: 0.85rem; animation-delay: 0.5s; }
+.thermo-zzz span:nth-child(3) { font-size: 1rem; animation-delay: 1s; }
+.thermo-dot:hover .thermo-zzz span {
+  animation: thermo-snooze 1.5s ease-out infinite;
+}
+@keyframes thermo-snooze {
+  0%   { opacity: 0; transform: translate(0, 0) rotate(-10deg) scale(0.6); }
+  25%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(24px, -32px) rotate(14deg) scale(1.15); }
+}
+/* The 22 C reference line, drawn under the faces and running out from beneath
+   the bar -- .thermo-axis is z-index 2, so it covers the line's near end. */
+.thermo-roomtemp {
+  position: absolute;
+  left: var(--thermo-labels);
+  right: 0;
+  z-index: 0;
+  border-top: 1px dashed rgba(255, 255, 255, 0.4);
+  pointer-events: none;
+}
+.thermo-legend {
+  margin: 0.85rem 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.8rem;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+.thermo-legend-glyphs {
+  flex: none;
+  font-size: 1.1rem;
+  letter-spacing: -0.08em;   /* tuck the two cartoons together */
 }
 .thermo-face {
   position: absolute;
@@ -574,12 +621,17 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   .thermo-face,
   .thermo-caption { transition: none; }
   .thermo-dot:hover .thermo-face { transform: none; }
+  /* the z's are motion and nothing but; without it they would stack up
+     unmoving in one spot, so drop them rather than freeze them */
+  .thermo-dot:hover .thermo-zzz span { animation: none; }
 }
-/* Stack the two columns before the carousel gets too narrow to read -- and
-   before the right column gets narrower than the plot's own fixed width. That
-   width is 268px at four lanes, and the box's padding eats into the column on
-   top of it, so the crossover sits a little under 920px. */
-@media (max-width: 920px) {
+/* Stack the two columns before the carousel gets too narrow to read, before
+   the right column gets narrower than the plot's own 268px, and before the
+   box's contents outgrow the carousel's height -- that last one binds first.
+   The question, the legend and the padding cost ~135px on top of the axis, so
+   below ~975px the box needs more height than the carousel gives it and the
+   bar would stop short of the carousel's bottom edge. */
+@media (max-width: 980px) {
   .social-layout { grid-template-columns: 1fr; gap: 2rem; }
   .social-layout .carousel { margin: 0 auto; }
   /* stacked, nothing is driving the row height any more, so give the axis a

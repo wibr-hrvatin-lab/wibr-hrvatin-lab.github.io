@@ -107,6 +107,22 @@ const thermoDots = sleepers.map((m) => {
 });
 const thermoLanes = thermoDots.length ? Math.max(...thermoDots.map((d) => d.lane)) + 1 : 0;
 
+// --- Model systems ---------------------------------------------------------
+// Our animals are housed at 22 C day-to-day, which lands inside the lab's own
+// spread. It goes on as a reference line plus a legend rather than as two more
+// swarm members: ten 52px markers will not pack into the ~250-300px axis this
+// column allows without the swarm running about 380px wide, and the column is
+// ~294px at the narrow end. Guarded on the fraction so that if the lab's own
+// range ever moves off it, the line is dropped rather than drawn off-axis.
+const ROOM_TEMP_C = 22;
+const MODEL_SYSTEMS = [
+  { name: 'mice', glyph: '\u{1F42D}' },
+  { name: 'hamsters', glyph: '\u{1F439}' },
+];
+const roomTempF = (ROOM_TEMP_C * 9) / 5 + 32;
+const roomFraction = sleepers.length ? fractionOf(roomTempF) : -1;
+const showRoomTemp = roomFraction >= 0 && roomFraction <= 1;
+
 const TICK_STEP = 5;
 const ticks = [];
 if (sleepers.length) {
@@ -254,6 +270,13 @@ if (sleepers.length) {
                   </span>
                 ))}
               </div>
+              {showRoomTemp && (
+                <div
+                  class="thermo-roomtemp"
+                  aria-hidden="true"
+                  style={`bottom: ${(roomFraction * 100).toFixed(2)}%`}
+                ></div>
+              )}
               {thermoDots.map(({ member, fraction, lane, face, color }) => (
                 <div
                   class="thermo-dot"
@@ -277,6 +300,12 @@ if (sleepers.length) {
                       </span>
                     )}
                   </span>
+                  {/* Outside .thermo-face on purpose: the face clips itself to a
+                      circle with overflow: hidden, so z's drawn inside it would
+                      be cut off at the edge. */}
+                  <span class="thermo-zzz" aria-hidden="true">
+                    <span>z</span><span>z</span><span>z</span>
+                  </span>
                   {/* Hidden until hover, but kept in the DOM as text rather than a
                       title attribute so screen readers and touch users still get it. */}
                   <span class="thermo-caption">
@@ -286,6 +315,17 @@ if (sleepers.length) {
                 </div>
               ))}
             </div>
+            {showRoomTemp && (
+              <p class="thermo-legend">
+                <span class="thermo-legend-glyphs" aria-hidden="true">
+                  {MODEL_SYSTEMS.map((sp) => <span>{sp.glyph}</span>)}
+                </span>
+                <span>
+                  Our {MODEL_SYSTEMS.map((sp) => sp.name).join(' and ')} live at
+                  {' '}{ROOM_TEMP_C}&thinsp;&deg;C ({roomTempF.toFixed(1)}&thinsp;&deg;F)
+                </span>
+              </p>
+            )}
           </div>
         )}
         </div>
