@@ -378,14 +378,19 @@ h2.social-heading {
 .social-layout.single { grid-template-columns: minmax(0, 1fr); }
 .social-layout > h2 { margin: 0 0 1.25rem; }
 .social-layout .carousel { max-width: 100%; margin: 0; }
-/* A cool panel behind the axis, pairing with the carousel's rounded corners
-   and shadow. Light rather than the navy this used to be -- at full strength
-   the palette's navy read as a hole in the page. */
+/* A plain card behind the axis, pairing with the carousel's rounded corners
+   and shadow. Deliberately colourless: this was navy, then a blue tint, and
+   both fought the blue leg of the gradient bar sitting on top of them. The
+   Social section is an even section.block, so its stripe is --bg-alt -- the
+   card is the lighter --bg, which is how every other card on the site reads
+   against a stripe. The hairline border does the separating, since --bg on
+   --bg-alt is too close a pair for the card shadow alone to define an edge. */
 .thermogram {
   min-width: 0;
   padding: 1.25rem 1rem;
   border-radius: 6px;
-  background: linear-gradient(180deg, rgba(2, 120, 205, 0.14), rgba(2, 120, 205, 0.04));
+  background: var(--bg);
+  border: 1px solid var(--border);
   box-shadow: var(--shadow-card);
 }
 .thermo-plot {
@@ -491,6 +496,10 @@ h2.social-heading {
   gap: 0.1rem;
   padding: 0.4rem 0.65rem;
   border-radius: 5px;
+  /* the hairline keeps the chip a distinct object now that the panel behind it
+     is --bg rather than a blue tint; the shorthand has to come first so the
+     coloured bottom edge below still wins */
+  border: 1px solid var(--border);
   /* the colour cue is the bottom edge, so the text stays legible at both ends
      of the gradient -- gold on a light chip would not be */
   border-bottom: 3px solid var(--dot-color);
