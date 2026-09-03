@@ -427,10 +427,19 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   --thermo-lane: 54px;       /* horizontal step between lanes: 52px visible + air */
   --thermo-labels: 40px;     /* room for the tick labels left of the bar */
   --thermo-gap: 12px;        /* bar edge to the first lane's faces */
-  --thermo-animal: 34px;     /* model-system circles, left of the bar */
-  --thermo-animal-gap: 6px;  /* between the two of them */
-  /* the block left of the tick labels that the animals occupy */
-  --thermo-left: calc(2 * var(--thermo-animal) + var(--thermo-animal-gap));
+  --thermo-animal: 30px;     /* model-system circles, left of the bar */
+  --thermo-animal-gap: 5px;  /* between them */
+  /* The block left of the tick labels the model systems occupy. --thermo-species
+     is the count, from the markup, so a fourth one widens this on its own --
+     though the column only has room for about five. 30px rather than the 34px
+     two of them had: three at 34 pushed the plot past what the column can give
+     it even at full width. */
+  /* max() because the markup passes a species count of 0 when the markers are
+     not drawn at all, which would otherwise leave a negative gutter */
+  --thermo-left: max(0px, calc(
+    var(--thermo-species) * var(--thermo-animal)
+    + (var(--thermo-species) - 1) * var(--thermo-animal-gap)
+  ));
   position: relative;
   flex: 1;
   min-height: var(--thermo-axis-len);
@@ -549,13 +558,18 @@ h2.outside-heading { margin: 0 0 1.75rem; }
 .thermo-dot:hover .thermo-zzz span {
   animation-name: thermo-snooze;
   animation-duration: 2.4s;
-  animation-timing-function: ease-out;
+  /* linear, not ease-out. A timing function applies between each *pair* of
+     keyframes, and transform is only declared at 0% and 100% -- so ease-out
+     spanned the whole 2.4s: the z covered roughly 40% of its path in the
+     first 15% of the time and then crawled. Held at full opacity until 65%,
+     it visibly hung almost still before fading. */
+  animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
 @keyframes thermo-snooze {
   0%   { opacity: 0; transform: translate(0, 0) rotate(-12deg); }
-  15%  { opacity: 1; }
-  65%  { opacity: 1; }
+  12%  { opacity: 1; }
+  78%  { opacity: 1; }
   100% { opacity: 0; transform: translate(28px, -44px) rotate(12deg); }
 }
 /* Model systems: two ringed circles filling the block left of the tick
@@ -600,7 +614,7 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   box-shadow: 0 0 0 3px var(--dot-color), 0 2px 10px rgba(5, 8, 43, 0.15);
 }
 .thermo-animal-glyph {
-  font-size: 1.05rem;
+  font-size: 1rem;
   line-height: 1;
   /* emoji ink sits high in its line box, so flex centring leaves it looking
      a couple of px above centre in the circle */
@@ -691,10 +705,11 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   .thermo-dot:hover .thermo-zzz span { animation: none; }
 }
 /* Stack the two columns before the right column gets narrower than the plot's
-   own 342px, and before the box's contents outgrow the carousel's height and
-   leave the bar stopping short of the carousel's bottom edge. With the animals
-   added the plot is 342px wide, and both constraints land near 990px. */
-@media (max-width: 1000px) {
+   own width, and before the box's contents outgrow the carousel's height and
+   leave the bar stopping short of the carousel's bottom edge. The third model
+   system took the plot to 368px, which is what binds: the column gives it that
+   much down to about 1010px. */
+@media (max-width: 1020px) {
   .social-layout { grid-template-columns: 1fr; gap: 2rem; }
   .social-layout .carousel { margin: 0 auto; }
   /* stacked, nothing is driving the row height any more, so give the axis a

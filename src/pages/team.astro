@@ -116,10 +116,20 @@ const thermoLanes = thermoDots.length ? Math.max(...thermoDots.map((d) => d.lane
 // tick (71.6 falls between the 70 and 75 marks) instead of sitting on one.
 // Guarded on the fraction so that if the lab's own range ever moves off 22 C,
 // they are dropped rather than drawn off the axis.
+// 22 C is the vivarium setpoint for the mice and hamsters. The tardigrades sit
+// at ambient building temperature, which is an ESTIMATE -- research buildings
+// here run 21-23 C, and the animal rooms' 22 C is inside that band, so all
+// three share one figure and one row on the chart. Change this if the real
+// setpoint is known. Anything that needed its own temperature would need its
+// own row, and rows this close together would overlap and collide with the
+// 70 F tick, so it would want lane dodging like the faces have.
 const ROOM_TEMP_C = 22;   // the real datum; the caption shows it rounded, in F
+// No tardigrade exists in Unicode; the microbe glyph is the nearest stand-in
+// for a microscopic animal.
 const MODEL_SYSTEMS = [
   { name: 'Mice', glyph: '\u{1F42D}' },
   { name: 'Hamsters', glyph: '\u{1F439}' },
+  { name: 'Tardigrades', glyph: '\u{1F9A0}' },
 ];
 const roomTempF = (ROOM_TEMP_C * 9) / 5 + 32;
 const roomFraction = sleepers.length ? fractionOf(roomTempF) : -1;
@@ -265,7 +275,10 @@ if (sleepers.length) {
             {/* Deliberately a <p>, not a heading: h1-h3 are the display face
                 sitewide, and this line is meant to be the body serif. */}
             <p class="thermo-question">What temperature does our lab like to sleep at?</p>
-            <div class="thermo-plot" style={`--thermo-lanes: ${thermoLanes}`}>
+            <div
+              class="thermo-plot"
+              style={`--thermo-lanes: ${thermoLanes}; --thermo-species: ${showRoomTemp ? MODEL_SYSTEMS.length : 0}`}
+            >
               <div class="thermo-axis" aria-hidden="true">
                 <div class="thermo-bar"></div>
                 {ticks.map((t) => (
