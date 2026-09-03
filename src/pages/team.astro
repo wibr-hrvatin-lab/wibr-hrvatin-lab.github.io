@@ -75,19 +75,30 @@ const ringColors = new Map(
 );
 
 // Beeswarm along a vertical axis, cold at the bottom. Anyone who would collide
-// with an already-placed face is pushed out one lane to the right, so the two
-// people who both sleep at 70 sit side by side rather than on top of each
-// other. Distances are px measured against the axis's own length, so both
-// constants below have to track their CSS counterparts.
-const AXIS_LENGTH = 420; // keep in sync with --thermo-axis-len in global.css
+// with an already-placed face is pushed out a slot, trying the slots nearest
+// the bar first and alternating sides -- so the two people who both sleep at 70
+// end up flanking the bar rather than stacking off to one side. Slots are
+// signed: +1 is the first lane right of the bar, -1 the first lane left of it.
+// Dodging both ways is what keeps this panel narrow enough to sit in the
+// right-hand column; at eight sleepers, one-sided dodging ran three lanes wide.
+// Distances are px measured against the axis's own length. The axis is fluid
+// (it fills the panel, so the bar ends level with the carousel), so this is
+// deliberately the SHORTEST axis the layout can produce rather than a typical
+// one: slots packed for the floor stay un-overlapped on any longer axis.
+// --thermo-axis-len in global.css enforces that floor as a min-height.
+const AXIS_LENGTH = 230; // keep equal to --thermo-axis-len in global.css
 const DOT_GAP = 46;      // --thermo-size (40px) plus a little air
+const SLOTS = [1, -1, 2, -2, 3, -3, 4, -4, 5, -5];
 const placed = [];
 const thermoDots = sleepers.map((m) => {
   const fraction = fractionOf(m.data.sleepTemp);
   const y = fraction * AXIS_LENGTH;
-  let lane = 0;
-  while (placed.some((d) => d.lane === lane && Math.abs(d.y - y) < DOT_GAP)) lane += 1;
-  placed.push({ y, lane });
+  // last resort rather than undefined: an eleventh colliding sleeper overlaps
+  // in the outermost slot instead of throwing the page away
+  const slot = SLOTS.find(
+    (candidate) => !placed.some((d) => d.slot === candidate && Math.abs(d.y - y) < DOT_GAP)
+  ) ?? SLOTS[SLOTS.length - 1];
+  placed.push({ y, slot });
   // The band shows the candid hover photo rather than the headshot the card
   // leads with, falling back to the headshot for anyone without a second one.
   // Resolved here so the markup below doesn't have to carry the crop fields for
@@ -97,9 +108,13 @@ const thermoDots = sleepers.map((m) => {
     : m.data.photo
       ? { src: m.data.photo, position: m.data.photoPosition, zoom: m.data.photoZoom }
       : null;
-  return { member: m, fraction, lane, face, color: ringColors.get(m.slug) };
+  return { member: m, fraction, slot, face, color: ringColors.get(m.slug) };
 });
-const thermoLanes = thermoDots.length ? Math.max(...thermoDots.map((d) => d.lane)) + 1 : 0;
+// widest slot actually used, per side; floored at 1 so the plot still has a
+// face area's worth of width when nobody had to dodge at all
+const thermoMax = thermoDots.length
+  ? Math.max(1, ...thermoDots.map((d) => Math.abs(d.slot)))
+  : 1;
 
 const TICK_STEP = 5;
 const ticks = [];
@@ -178,12 +193,11 @@ if (sleepers.length) {
   {(social.length > 0 || thermoDots.length > 0) && (
     <section class="block">
       <div class="wrap">
+        <div class="outside-box">
+        <h2 class="outside-heading">Outside of the lab</h2>
         <div
           class:list={["social-layout", { single: social.length === 0 || thermoDots.length === 0 }]}
         >
-          {social.length > 0 && <h2 class="social-heading">Social activities</h2>}
-          {thermoDots.length > 0 && <h2 class="social-heading">What temperature does our lab sleep at?</h2>}
-
           {social.length > 0 && (
           <div class="carousel" data-carousel>
           <div class="carousel-track">
@@ -238,19 +252,26 @@ if (sleepers.length) {
 
           {thermoDots.length > 0 && (
           <div class="thermogram">
-            <div class="thermo-plot" style={`--thermo-lanes: ${thermoLanes}`}>
+            {/* Deliberately a <p>, not a heading: h1-h3 are the display face
+                sitewide, and this line is meant to be the body serif. */}
+            <p class="thermo-question">What temperature does our lab like to sleep at?</p>
+            <div class="thermo-plot" style={`--thermo-max: ${thermoMax}`}>
               <div class="thermo-axis" aria-hidden="true">
                 <div class="thermo-bar"></div>
-                {ticks.map((t) => (
-                  <span class="thermo-tick" style={`bottom: ${(t.fraction * 100).toFixed(2)}%`}>
-                    {t.temp}&deg;F
-                  </span>
-                ))}
               </div>
-              {thermoDots.map(({ member, fraction, lane, face, color }) => (
+              {/* Ticks live in the plot's left gutter rather than beside the
+                  bar, which is where they used to sit -- faces dodge to both
+                  sides of the bar now, so beside it is occupied. */}
+              {ticks.map((t) => (
+                <span class="thermo-tick" aria-hidden="true" style={`bottom: ${(t.fraction * 100).toFixed(2)}%`}>
+                  {t.temp}&deg;F
+                </span>
+              ))}
+              {thermoDots.map(({ member, fraction, slot, face, color }) => (
                 <div
                   class="thermo-dot"
-                  style={`bottom: ${(fraction * 100).toFixed(2)}%; --lane: ${lane}; --dot-color: ${color}`}
+                  data-side={slot < 0 ? 'left' : 'right'}
+                  style={`bottom: ${(fraction * 100).toFixed(2)}%; --slot: ${slot}; --mag: ${Math.abs(slot)}; --dot-color: ${color}`}
                 >
                   <span class="thermo-stem" aria-hidden="true"></span>
                   {/* the face gets its own wrapper because the photo carries an
@@ -281,6 +302,7 @@ if (sleepers.length) {
             </div>
           </div>
         )}
+        </div>
         </div>
       </div>
     </section>

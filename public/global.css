@@ -239,10 +239,8 @@ section.block h2::before,
   background: var(--gradient-thermal);
   margin-bottom: 0.75rem;
 }
-section.block h2.alumni-heading::before,
-section.block h2.social-heading::before { content: none; }
-h2.alumni-heading,
-h2.social-heading {
+section.block h2.alumni-heading::before { content: none; }
+h2.alumni-heading {
   text-align: center;
   color: var(--blue-500);
   text-transform: uppercase;
@@ -363,53 +361,96 @@ h2.social-heading {
    so a ring and its place on the axis are always the same colour. The rings live
    only here, not on the team cards above. */
 
+/* One dark box holding the whole "Outside of the lab" section: shared title,
+   carousel and thermogram. The fill is a lifted navy rather than --navy-900
+   flat, for two reasons -- flat full-strength navy read as a hole in the page
+   when this panel tried it before, and the cold end of --gradient-thermogram-v
+   *is* --navy-900, so on a flat navy fill the bottom of the temperature bar
+   would disappear into its own background. The bar also gets a hairline ring
+   (see .thermo-bar) to guarantee its silhouette. If you restyle either, check
+   the other. */
+.outside-box {
+  padding: 2rem;
+  border-radius: 10px;
+  background: linear-gradient(165deg, #0d1544, #05082b 62%);
+  border: 1px solid var(--blue-500);
+  box-shadow: 0 6px 30px rgba(5, 8, 43, 0.28);
+}
+/* The carousel is self-contained -- its caption, arrows and dots are all
+   overlaid on the photo in white or black-alpha -- so it needed no recolouring
+   to sit on the dark fill. Only the ticks, stems and question did. */
+h2.outside-heading {
+  margin: 0 0 1.75rem;
+  text-align: center;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 500;
+}
+/* unlike the other section headings this one keeps its thermal rule, centred
+   over the title -- it is the section's only heading and the box is dark
+   enough that the gradient reads as an accent rather than as clutter */
+h2.outside-heading::before { margin-inline: auto; }
+.thermo-question {
+  /* no font-family: inheriting the body serif is the point */
+  margin: 0 0 1rem;
+  text-align: center;
+  color: #fff;
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
 /* Carousel left, thermogram right. The carousel column is deliberately capped
    near the native width of the social photos (~600px): at the old full-width
    820px they were upscaled 1.37x and looked soft. */
-/* Two rows: a heading over each column, then the two panels. Putting the
-   headings in the grid rather than above it is what keeps them on a shared
-   baseline and each one centred over its own column. */
+/* align-items: stretch (the default, and why it is not set here) is what makes
+   the temperature bar end level with the bottom of the carousel: the carousel's
+   3/2 aspect sets the row height, the thermogram stretches to match it, and the
+   axis fills whatever the question leaves. The carousel drives rather than
+   being driven so the hand-tuned photo crops keep their framing.
+   The axis being fluid is safe only because the beeswarm assigns slots against
+   AXIS_LENGTH = the *shortest* axis this layout can produce (~223px, at the
+   900px breakpoint) rather than a typical one -- a longer axis just spreads the
+   faces further apart, so slots computed at the floor never overlap above it.
+   .thermo-plot's min-height is that floor, and has to stay equal to
+   AXIS_LENGTH in team.astro. */
 .social-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   gap: 0 2.5rem;
-  align-items: start;
 }
 .social-layout.single { grid-template-columns: minmax(0, 1fr); }
-.social-layout > h2 { margin: 0 0 1.25rem; }
 .social-layout .carousel { max-width: 100%; margin: 0; }
-/* A plain card behind the axis, pairing with the carousel's rounded corners
-   and shadow. Deliberately colourless: this was navy, then a blue tint, and
-   both fought the blue leg of the gradient bar sitting on top of them. The
-   Social section is an even section.block, so its stripe is --bg-alt -- the
-   card is the lighter --bg, which is how every other card on the site reads
-   against a stripe. The hairline border does the separating, since --bg on
-   --bg-alt is too close a pair for the card shadow alone to define an edge. */
+/* No fill of its own any more -- the box around the whole section is the panel
+   now, and a card inside a card read as clutter. */
 .thermogram {
   min-width: 0;
-  padding: 1.25rem 1rem;
-  border-radius: 6px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
 }
 .thermo-plot {
-  --thermo-axis-len: 420px;  /* keep in sync with AXIS_LENGTH in team.astro */
+  --thermo-axis-len: 230px;  /* the floor; keep equal to AXIS_LENGTH in team.astro */
   --thermo-size: 40px;       /* face diameter; DOT_GAP in team.astro is this + air */
   --thermo-lane: 46px;       /* horizontal step between dodge lanes */
-  --thermo-labels: 40px;     /* room for the tick labels left of the bar */
-  --thermo-gap: 26px;        /* clearance between the bar and the first lane */
-  position: relative;
-  height: var(--thermo-axis-len);
-  width: calc(
-    var(--thermo-labels) + 8px + var(--thermo-gap)
-    + (var(--thermo-lanes) - 1) * var(--thermo-lane) + var(--thermo-size)
+  --thermo-labels: 34px;     /* left gutter holding the tick labels */
+  --thermo-gap: 22px;        /* clearance from the bar to the nearest face edge */
+  /* half the face area: bar centre out to the outer edge of the widest slot.
+     --thermo-max comes from the markup and is the widest |slot| in use. */
+  --thermo-half: calc(
+    var(--thermo-gap) + var(--thermo-size) + (var(--thermo-max) - 1) * var(--thermo-lane)
   );
+  /* a gutter's width of air on the right as well, so the bar sits on the
+     plot's true centre line rather than pushed right by the label gutter */
+  --thermo-centre: calc(var(--thermo-labels) + var(--thermo-half));
+  position: relative;
+  flex: 1;
+  min-height: var(--thermo-axis-len);
+  width: calc(2 * var(--thermo-centre));
   margin: 0 auto;
 }
 .thermo-axis {
   position: absolute;
-  left: var(--thermo-labels);
+  left: calc(var(--thermo-centre) - 4px);
   top: 0;
   bottom: 0;
   width: 8px;
@@ -419,20 +460,37 @@ h2.social-heading {
   inset: 0;
   border-radius: 4px;
   background: var(--gradient-thermogram-v);
+  /* the cold end of the ramp is --navy-900, near enough the box fill to vanish;
+     this ring keeps the bar's full extent legible */
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
 }
 .thermo-tick {
   position: absolute;
-  right: calc(100% + 8px);   /* just left of the bar */
+  left: 0;
+  /* 6px of clearance to the outermost face rather than 8px, and a notch
+     smaller than the old labels: "60\00b0F" has to fit the gutter without
+     spilling past the plot's left edge */
+  width: calc(var(--thermo-labels) - 6px);
+  text-align: right;
   transform: translateY(50%);
   font-family: var(--font-display);
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   letter-spacing: 0.04em;
   white-space: nowrap;
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.55);
 }
 .thermo-dot {
   position: absolute;
-  left: calc(var(--thermo-labels) + 8px + var(--thermo-gap) + var(--lane) * var(--thermo-lane));
+  /* signed offset from the bar's centre line: --slot carries the side, --mag
+     its magnitude. |slot| = 1 puts the face's near edge --thermo-gap off the
+     bar; each slot beyond that steps out one lane. */
+  left: calc(
+    var(--thermo-centre)
+    + var(--slot) * (
+      var(--thermo-gap) + var(--thermo-size) / 2 + (var(--mag) - 1) * var(--thermo-lane)
+    )
+    - var(--thermo-size) / 2
+  );
   width: var(--thermo-size);
   height: var(--thermo-size);
   /* `bottom` is set inline as a percentage of the axis, and this pulls the box
@@ -449,14 +507,24 @@ h2.social-heading {
    compared across all the dots rather than only within one. */
 .thermo-stem {
   position: absolute;
-  right: 100%;
   top: 50%;
   z-index: 0;
   height: 2px;
   margin-top: -1px;
-  /* reaches from the face back to the edge of the bar */
-  width: calc(var(--thermo-gap) + var(--lane) * var(--thermo-lane));
-  background: linear-gradient(to left, var(--dot-color), rgba(20, 22, 44, 0.12));
+  /* reaches from the face back to the edge of the bar; less the bar's own
+     half-width (4px) so it stops at the bar rather than crossing it */
+  width: calc(var(--thermo-gap) + (var(--mag) - 1) * var(--thermo-lane) - 4px);
+}
+/* Faces right of the bar trail their stem leftward and vice versa, so the
+   colour always sits at the face end and fades toward the bar. Two rules
+   because a custom property cannot flip which edge is anchored. */
+.thermo-dot[data-side="right"] .thermo-stem {
+  right: 100%;
+  background: linear-gradient(to left, var(--dot-color), rgba(255, 255, 255, 0.14));
+}
+.thermo-dot[data-side="left"] .thermo-stem {
+  left: 100%;
+  background: linear-gradient(to right, var(--dot-color), rgba(255, 255, 255, 0.14));
 }
 .thermo-face {
   position: absolute;
@@ -496,10 +564,6 @@ h2.social-heading {
   gap: 0.1rem;
   padding: 0.4rem 0.65rem;
   border-radius: 5px;
-  /* the hairline keeps the chip a distinct object now that the panel behind it
-     is --bg rather than a blue tint; the shorthand has to come first so the
-     coloured bottom edge below still wins */
-  border: 1px solid var(--border);
   /* the colour cue is the bottom edge, so the text stays legible at both ends
      of the gradient -- gold on a light chip would not be */
   border-bottom: 3px solid var(--dot-color);
@@ -538,10 +602,16 @@ h2.social-heading {
   .thermo-caption { transition: none; }
   .thermo-dot:hover .thermo-face { transform: none; }
 }
-/* Stack the two columns before the carousel gets too narrow to read. */
-@media (max-width: 820px) {
+/* Stack the two columns before the carousel gets too narrow to read -- and
+   before the right column gets narrower than the plot's own fixed width, which
+   happens just above the old 820px breakpoint now that faces dodge both ways. */
+@media (max-width: 900px) {
   .social-layout { grid-template-columns: 1fr; gap: 2rem; }
   .social-layout .carousel { margin: 0 auto; }
+  /* stacked, nothing is driving the row height any more, so give the axis a
+     comfortable length of its own rather than sitting at the floor */
+  .thermo-plot { min-height: 340px; }
+  .outside-box { padding: 1.5rem 1.25rem; }
 }
 
 /* Social — rotating photo carousel on the team page */
