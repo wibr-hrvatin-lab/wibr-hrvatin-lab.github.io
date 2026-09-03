@@ -970,8 +970,9 @@ h2.outside-heading { margin: 0 0 1.75rem; }
 .news-card .news-thumb.no-photo { background: var(--bg-alt); }
 /* Buttons rather than links-in-prose. align-self keeps them shrink-wrapped and
    centred instead of stretching to the overlay's full width. */
-/* Same pill as .thermo-switch-btn, down to the values, since both now sit on a
-   dark panel: translucent white on the dark fill, and the gold glow on hover. */
+/* The same pill as .thermo-switch-btn, since both sit on a dark panel, but
+   lowercase and with a blue glow rather than that switch's gold -- gold in
+   three places at once was diluting it as a front-page accent. */
 .news-overlay .news-more {
   align-self: center;
   margin-top: 0.7rem;
@@ -981,32 +982,35 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   background: rgba(255, 255, 255, 0.07);
   font-family: var(--font-display);
   font-size: 0.78rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  /* tighter than the 0.05em the uppercase version wanted; lowercase does not
+     need the extra tracking to stay legible */
+  letter-spacing: 0.02em;
+  text-transform: lowercase;
   text-decoration: none;
   color: #fff;
-  box-shadow: 0 0 0 rgba(255, 183, 3, 0);
+  box-shadow: 0 0 0 rgba(2, 120, 205, 0);
   transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease,
               box-shadow 0.3s ease, transform 0.2s ease;
 }
 .news-overlay .news-more:hover {
-  background: none;
-  border-color: var(--gold-400);
-  color: var(--gold-400);
-  box-shadow: 0 0 28px 6px rgba(255, 183, 3, 0.45);
+  background: #fff;
+  border-color: #fff;
+  color: var(--ink);
+  box-shadow: 0 0 20px 4px rgba(2, 120, 205, 0.4);
   transform: translateY(-2px);
 }
-/* The paper button swaps its label for the citation on hover. Both live in the
-   same grid cell so the button is already as wide as the longer of the two and
-   nothing reflows mid-swap. */
-.news-overlay .news-more-paper { display: grid; }
-.news-overlay .news-more-paper > span {
-  grid-area: 1 / 1;
-  transition: opacity 0.2s ease;
+/* The paper button carries its citation on a second line rather than swapping
+   to it on hover. Tight leading so the two lines read as one control. */
+.news-overlay .news-more-paper { line-height: 1.15; }
+.news-overlay .news-more-paper > span { display: block; }
+.news-overlay .news-more-cite {
+  margin-top: 0.15rem;
+  font-size: 0.72rem;
+  opacity: 0.78;
+  /* the button is lowercased, but a citation keeps its own capitalisation --
+     otherwise this reads "martinez et al., biorxiv" */
+  text-transform: none;
 }
-.news-overlay .news-more-paper .news-more-alt { opacity: 0; }
-.news-overlay .news-more-paper:hover .news-more-label { opacity: 0; }
-.news-overlay .news-more-paper:hover .news-more-alt { opacity: 1; }
 .news-card .news-thumb img {
   display: block;
   width: 100%;

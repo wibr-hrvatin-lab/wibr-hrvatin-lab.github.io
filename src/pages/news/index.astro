@@ -43,7 +43,7 @@ const posts = (await getCollection('news')).sort((a, b) => b.data.date - a.data.
                     rel="noopener"
                   >
                     <span class="news-more-label">Click to read the paper &rarr;</span>
-                    <span class="news-more-alt">{post.data.paper.citation}</span>
+                    <span class="news-more-cite">{post.data.paper.citation}</span>
                   </a>
                 )}
               </div>
