@@ -392,13 +392,15 @@ h2.outside-heading { margin: 0 0 1.75rem; }
    is only so tall); the floor is set at 230px for headroom, and .thermo-plot's
    min-height enforces it. Keep it equal to AXIS_LENGTH in team.astro. Both the
    floor and the real range land on four lanes, so no width is wasted. */
-/* 1.25/1 rather than the old 1.6/1: the animals sit left of the bar, which
-   widened the plot to 342px, and the old ratio could not give the right column
-   that much even at full width. The carousel drops from ~610px to ~550px,
-   still inside the social photos' native ~600px so they are not upscaled. */
+/* Even columns, down from 1.6/1 and then 1.25/1. The chart's width is set by
+   the densest 2 F of the distribution, so every added sleeper in that cluster
+   takes width from the carousel: ten sleepers need five lanes, and five lanes
+   is 414px. The carousel is ~495px at full width -- still under the social
+   photos' native ~600px, so they are not upscaled, just smaller on screen.
+   This does not scale much further; see the note on --thermo-lanes. */
 .social-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 0 2.5rem;
 }
 .social-layout.single { grid-template-columns: minmax(0, 1fr); }
@@ -424,7 +426,10 @@ h2.outside-heading { margin: 0 0 1.75rem; }
 .thermo-plot {
   --thermo-axis-len: 230px;  /* the floor; keep equal to AXIS_LENGTH in team.astro */
   --thermo-size: 46px;       /* face diameter; +3px of ring, so 52px visible */
-  --thermo-lane: 54px;       /* horizontal step between lanes: 52px visible + air */
+  /* One visible diameter, so rings in adjacent lanes just touch -- which is
+     what the original 40px/46px pairing did. Was 54px; the tenth sleeper needed
+     the 8px back. */
+  --thermo-lane: 52px;
   --thermo-labels: 40px;     /* room for the tick labels left of the bar */
   --thermo-gap: 12px;        /* bar edge to the first lane's faces */
   --thermo-animal: 30px;     /* model-system circles, left of the bar */
@@ -719,9 +724,9 @@ h2.outside-heading { margin: 0 0 1.75rem; }
 /* Stack the two columns before the right column gets narrower than the plot's
    own width, and before the box's contents outgrow the carousel's height and
    leave the bar stopping short of the carousel's bottom edge. The third model
-   system took the plot to 368px, which is what binds: the column gives it that
-   much down to about 1010px. */
-@media (max-width: 1020px) {
+   sleeper took the plot to 414px, which is what binds: the column gives it that
+   much down to about 1030px. */
+@media (max-width: 1040px) {
   .social-layout { grid-template-columns: 1fr; gap: 2rem; }
   .social-layout .carousel { margin: 0 auto; }
   /* stacked, nothing is driving the row height any more, so give the axis a

@@ -7,4 +7,5 @@ photo2: "/images/team/tara-thakurta-2.jpg"
 status: "current"
 tier: "grad-student"
 order: 7
+sleepTemp: 68
 ---

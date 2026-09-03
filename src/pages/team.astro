@@ -87,6 +87,12 @@ const ringColors = new Map(
 // packed for the floor stay un-overlapped on any longer axis.
 // --thermo-axis-len in global.css enforces the floor as a min-height.
 const AXIS_LENGTH = 230; // keep equal to --thermo-axis-len in global.css
+// Headroom note: the lane count is driven by the densest stretch of the
+// distribution, not the head count. Five sleepers now sit within 2 F of each
+// other (68, 68, 69, 70, 70) and no two of them can share a lane unless the
+// faces shrink below ~26px, so that cluster alone costs five lanes and 414px of
+// the column. The columns are already even; another sleeper in that same 2 F
+// would need either smaller faces or a different treatment for near-ties.
 const DOT_GAP = 52;      // --thermo-size (46px) plus its 3px ring either side
 const placed = [];
 const thermoDots = sleepers.map((m) => {
