@@ -108,20 +108,24 @@ const thermoDots = sleepers.map((m) => {
 const thermoLanes = thermoDots.length ? Math.max(...thermoDots.map((d) => d.lane)) + 1 : 0;
 
 // --- Model systems ---------------------------------------------------------
-// Our animals are housed at 22 C day-to-day, which lands inside the lab's own
-// spread. It goes on as a reference line plus a legend rather than as two more
-// swarm members: ten 52px markers will not pack into the ~250-300px axis this
-// column allows without the swarm running about 380px wide, and the column is
-// ~294px at the narrow end. Guarded on the fraction so that if the lab's own
-// range ever moves off it, the line is dropped rather than drawn off-axis.
+// Our animals are housed at 22 C day-to-day. They sit on the far side of the
+// bar from the people: 22 C is 71.6 F, right in the densest part of the lab's
+// own spread, so as swarm members they would have forced the swarm about a
+// third wider. Outboard of the tick labels rather than between them and the
+// bar, so their stem crosses the label gutter at a height where there is no
+// tick (71.6 falls between the 70 and 75 marks) instead of sitting on one.
+// Guarded on the fraction so that if the lab's own range ever moves off 22 C,
+// they are dropped rather than drawn off the axis.
 const ROOM_TEMP_C = 22;
 const MODEL_SYSTEMS = [
-  { name: 'mice', glyph: '\u{1F42D}' },
-  { name: 'hamsters', glyph: '\u{1F439}' },
+  { name: 'Mice', glyph: '\u{1F42D}' },
+  { name: 'Hamsters', glyph: '\u{1F439}' },
 ];
 const roomTempF = (ROOM_TEMP_C * 9) / 5 + 32;
 const roomFraction = sleepers.length ? fractionOf(roomTempF) : -1;
 const showRoomTemp = roomFraction >= 0 && roomFraction <= 1;
+// ringed in the colour of their own place on the scale, exactly as the faces are
+const roomColor = sampleThermal(Math.min(Math.max(roomFraction, 0), 1));
 
 const TICK_STEP = 5;
 const ticks = [];
@@ -272,10 +276,22 @@ if (sleepers.length) {
               </div>
               {showRoomTemp && (
                 <div
-                  class="thermo-roomtemp"
-                  aria-hidden="true"
-                  style={`bottom: ${(roomFraction * 100).toFixed(2)}%`}
-                ></div>
+                  class="thermo-animals"
+                  style={`bottom: ${(roomFraction * 100).toFixed(2)}%; --dot-color: ${roomColor}`}
+                >
+                  <span class="thermo-stem" aria-hidden="true"></span>
+                  {MODEL_SYSTEMS.map((sp) => (
+                    <span class="thermo-animal">
+                      <span class="thermo-animal-glyph" aria-hidden="true">{sp.glyph}</span>
+                      <span class="thermo-caption">
+                        <strong>{sp.name}</strong>
+                        <span class="thermo-temp">
+                          housed at {ROOM_TEMP_C}&thinsp;&deg;C ({roomTempF.toFixed(1)}&thinsp;&deg;F)
+                        </span>
+                      </span>
+                    </span>
+                  ))}
+                </div>
               )}
               {thermoDots.map(({ member, fraction, lane, face, color }) => (
                 <div
@@ -315,17 +331,6 @@ if (sleepers.length) {
                 </div>
               ))}
             </div>
-            {showRoomTemp && (
-              <p class="thermo-legend">
-                <span class="thermo-legend-glyphs" aria-hidden="true">
-                  {MODEL_SYSTEMS.map((sp) => <span>{sp.glyph}</span>)}
-                </span>
-                <span>
-                  Our {MODEL_SYSTEMS.map((sp) => sp.name).join(' and ')} live at
-                  {' '}{ROOM_TEMP_C}&thinsp;&deg;C ({roomTempF.toFixed(1)}&thinsp;&deg;F)
-                </span>
-              </p>
-            )}
           </div>
         )}
         </div>

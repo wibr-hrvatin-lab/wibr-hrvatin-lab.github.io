@@ -234,6 +234,15 @@ section.block h2 {
    specificity, so they win on source order -- keep them after that rule. */
 section.block.outside-block { background: none; }
 section.block.alumni-block { background: var(--bg-alt); }
+/* Outside of the lab reads as a continuation of the team grid above it, not as
+   its own titled section, so the rule between them goes and the gap closes up.
+   :has() rather than a class on the team section, because the divider being
+   removed belongs to the section *before* this one. */
+section.block:has(+ .outside-block) {
+  border-bottom: none;
+  padding-bottom: 0.5rem;
+}
+section.block.outside-block { padding-top: 1.25rem; }
 h2.alumni-heading,
 h2.outside-heading {
   text-align: center;
@@ -383,9 +392,13 @@ h2.outside-heading { margin: 0 0 1.75rem; }
    is only so tall); the floor is set at 230px for headroom, and .thermo-plot's
    min-height enforces it. Keep it equal to AXIS_LENGTH in team.astro. Both the
    floor and the real range land on four lanes, so no width is wasted. */
+/* 1.25/1 rather than the old 1.6/1: the animals sit left of the bar, which
+   widened the plot to 342px, and the old ratio could not give the right column
+   that much even at full width. The carousel drops from ~610px to ~550px,
+   still inside the social photos' native ~600px so they are not upscaled. */
 .social-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   gap: 0 2.5rem;
 }
 .social-layout.single { grid-template-columns: minmax(0, 1fr); }
@@ -414,11 +427,15 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   --thermo-lane: 54px;       /* horizontal step between lanes: 52px visible + air */
   --thermo-labels: 40px;     /* room for the tick labels left of the bar */
   --thermo-gap: 12px;        /* bar edge to the first lane's faces */
+  --thermo-animal: 34px;     /* model-system circles, left of the bar */
+  --thermo-animal-gap: 6px;  /* between the two of them */
+  /* the block left of the tick labels that the animals occupy */
+  --thermo-left: calc(2 * var(--thermo-animal) + var(--thermo-animal-gap));
   position: relative;
   flex: 1;
   min-height: var(--thermo-axis-len);
   width: calc(
-    var(--thermo-labels) + 8px + var(--thermo-gap)
+    var(--thermo-left) + var(--thermo-labels) + 8px + var(--thermo-gap)
     + (var(--thermo-lanes) - 1) * var(--thermo-lane) + var(--thermo-size)
   );
   margin: 0 auto;
@@ -428,7 +445,7 @@ h2.outside-heading { margin: 0 0 1.75rem; }
    lanes no face ever overlaps the bar horizontally. */
 .thermo-axis {
   position: absolute;
-  left: var(--thermo-labels);
+  left: calc(var(--thermo-left) + var(--thermo-labels));
   top: 0;
   bottom: 0;
   width: 8px;
@@ -455,7 +472,10 @@ h2.outside-heading { margin: 0 0 1.75rem; }
 }
 .thermo-dot {
   position: absolute;
-  left: calc(var(--thermo-labels) + 8px + var(--thermo-gap) + var(--lane) * var(--thermo-lane));
+  left: calc(
+    var(--thermo-left) + var(--thermo-labels) + 8px + var(--thermo-gap)
+    + var(--lane) * var(--thermo-lane)
+  );
   width: var(--thermo-size);
   height: var(--thermo-size);
   /* `bottom` is set inline as a percentage of the axis, and this pulls the box
@@ -502,50 +522,93 @@ h2.outside-heading { margin: 0 0 1.75rem; }
 .thermo-zzz span {
   position: absolute;
   font-family: var(--font-display);
-  font-weight: 500;
+  /* bold rather than glowing: the glow was what made these look hazy, but it
+     was also carrying legibility for the coldest sleeper, whose colour is a
+     near-navy blue. Weight does that job without the haze. */
+  font-weight: 700;
   line-height: 1;
   color: var(--dot-color);
-  text-shadow: 0 0 6px rgba(255, 255, 255, 0.45);
   opacity: 0;
 }
-.thermo-zzz span:nth-child(1) { font-size: 0.7rem; animation-delay: 0s; }
-.thermo-zzz span:nth-child(2) { font-size: 0.85rem; animation-delay: 0.5s; }
-.thermo-zzz span:nth-child(3) { font-size: 1rem; animation-delay: 1s; }
+/* Big, then medium, then small, each drifting further than the last, and a
+   third of the cycle apart so only about one is in the air at a time -- they
+   used to be half a cycle apart on one shared path, which is what stacked
+   them on top of each other. */
+.thermo-zzz span:nth-child(1) {
+  font-size: 1.15rem;
+  animation-delay: 0s;
+  --zx: 15px;
+  --zy: -24px;
+}
+.thermo-zzz span:nth-child(2) {
+  font-size: 0.85rem;
+  animation-delay: 0.9s;
+  --zx: 26px;
+  --zy: -40px;
+}
+.thermo-zzz span:nth-child(3) {
+  font-size: 0.62rem;
+  animation-delay: 1.8s;
+  --zx: 35px;
+  --zy: -54px;
+}
 .thermo-dot:hover .thermo-zzz span {
-  animation: thermo-snooze 1.5s ease-out infinite;
+  animation: thermo-snooze 2.7s ease-out infinite;
 }
 @keyframes thermo-snooze {
-  0%   { opacity: 0; transform: translate(0, 0) rotate(-10deg) scale(0.6); }
-  25%  { opacity: 1; }
-  100% { opacity: 0; transform: translate(24px, -32px) rotate(14deg) scale(1.15); }
+  0%   { opacity: 0; transform: translate(0, 0) rotate(-12deg); }
+  15%  { opacity: 1; }
+  65%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--zx), var(--zy)) rotate(12deg); }
 }
-/* The 22 C reference line, drawn under the faces and running out from beneath
-   the bar -- .thermo-axis is z-index 2, so it covers the line's near end. */
-.thermo-roomtemp {
+/* Model systems: two ringed circles filling the block left of the tick
+   labels, right-aligned so they sit as close to the labels as they can. One
+   stem serves both -- it starts at the pair's right edge, so the outer circle
+   reads as connected through the inner one rather than needing its own line. */
+.thermo-animals {
   position: absolute;
-  left: var(--thermo-labels);
-  right: 0;
-  z-index: 0;
-  border-top: 1px dashed rgba(255, 255, 255, 0.4);
-  pointer-events: none;
+  left: 0;
+  width: var(--thermo-left);
+  height: var(--thermo-animal);
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--thermo-animal-gap);
+  /* same trick as .thermo-dot: a margin, not translateY, so nothing here
+     becomes its own stacking context and the z-indexes stay comparable */
+  margin-bottom: calc(var(--thermo-animal) / -2);
 }
-.thermo-legend {
-  margin: 0.85rem 0 0;
+/* crosses the label gutter -- at 71.6 F there is no tick in the way -- and
+   overshoots into the bar, which covers it at z-index 2 */
+.thermo-animals .thermo-stem {
+  right: auto;
+  left: 100%;
+  width: calc(var(--thermo-labels) + 8px);
+}
+.thermo-animal {
+  position: relative;
+  flex: none;
+  width: var(--thermo-animal);
+  height: var(--thermo-animal);
+  /* above .thermo-axis (2), not below it like the faces are: these never
+     overlap the bar themselves, but their hover captions are centred over a
+     circle only ~57px from it and are wide enough to reach it. The stem stays
+     at 0 so the bar still covers its overshoot. */
+  z-index: 3;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  color: rgba(255, 255, 255, 0.75);
-  font-size: 0.8rem;
-  line-height: 1.35;
-  text-align: center;
-  text-wrap: balance;
+  background: var(--bg);
+  box-shadow: 0 0 0 3px var(--dot-color), 0 2px 10px rgba(5, 8, 43, 0.15);
 }
-.thermo-legend-glyphs {
-  flex: none;
-  font-size: 1.1rem;
-  letter-spacing: -0.08em;   /* tuck the two cartoons together */
+.thermo-animal-glyph {
+  /* emoji are multicolour glyphs, so this is a size, not a colour */
+  font-size: 1.05rem;
+  line-height: 1;
 }
+.thermo-animal .thermo-caption { bottom: calc(100% + 8px); }
+.thermo-animal:hover .thermo-caption { opacity: 1; transform: translateX(-50%) translateY(0); }
 .thermo-face {
   position: absolute;
   inset: 0;
@@ -625,13 +688,11 @@ h2.outside-heading { margin: 0 0 1.75rem; }
      unmoving in one spot, so drop them rather than freeze them */
   .thermo-dot:hover .thermo-zzz span { animation: none; }
 }
-/* Stack the two columns before the carousel gets too narrow to read, before
-   the right column gets narrower than the plot's own 268px, and before the
-   box's contents outgrow the carousel's height -- that last one binds first.
-   The question, the legend and the padding cost ~135px on top of the axis, so
-   below ~975px the box needs more height than the carousel gives it and the
-   bar would stop short of the carousel's bottom edge. */
-@media (max-width: 980px) {
+/* Stack the two columns before the right column gets narrower than the plot's
+   own 342px, and before the box's contents outgrow the carousel's height and
+   leave the bar stopping short of the carousel's bottom edge. With the animals
+   added the plot is 342px wide, and both constraints land near 990px. */
+@media (max-width: 1000px) {
   .social-layout { grid-template-columns: 1fr; gap: 2rem; }
   .social-layout .carousel { margin: 0 auto; }
   /* stacked, nothing is driving the row height any more, so give the axis a
