@@ -412,12 +412,25 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   background: rgba(255, 255, 255, 0.07);
   color: #fff;
   cursor: pointer;
-  transition: background 0.2s, border-color 0.2s, color 0.2s,
+  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease,
+              box-shadow 0.3s ease, transform 0.2s ease,
               font-size 0.45s ease, padding 0.45s ease;
+  box-shadow: 0 0 0 rgba(255, 183, 3, 0);
 }
+/* The gold glow off .hero-button on the front page, scaled down for a smaller
+   control -- 28px/6px rather than 32px/8px. */
 .thermo-switch-btn:hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: var(--blue-500);
+  background: none;
+  border-color: var(--gold-400);
+  color: var(--gold-400);
+  box-shadow: 0 0 28px 6px rgba(255, 183, 3, 0.45);
+  transform: translateY(-2px);
+}
+/* The selected button keeps its white fill on hover; gold-on-white would not
+   be readable. It still takes the border and the glow. */
+.thermo-switch-btn[aria-pressed="true"]:hover {
+  background: #fff;
+  color: var(--ink);
 }
 .thermo-switch-btn[aria-pressed="true"] {
   background: #fff;
@@ -642,7 +655,8 @@ h2.outside-heading { margin: 0 0 1.75rem; }
    animation-delay back to 0s -- and this selector outspecifies the
    :nth-child rules above, so all three z's were firing at once however
    the delays were written. That is what kept them looking stacked. */
-.thermo-dot:hover .thermo-zzz span {
+.thermo-dot:hover .thermo-zzz span,
+.thermo-animal:hover .thermo-zzz span {
   animation-name: thermo-snooze;
   animation-duration: 2.4s;
   /* linear, not ease-out. A timing function applies between each *pair* of
@@ -693,13 +707,26 @@ h2.outside-heading { margin: 0 0 1.75rem; }
      circle only ~57px from it and are wide enough to reach it. The stem stays
      at 0 so the bar still covers its overshoot. */
   z-index: 3;
+}
+/* Only the circle grows on hover, which is why it is a separate element from
+   .thermo-animal -- scaling the whole marker would drag the caption and the
+   z's along with it. Same split, and same 1.12, as the people's .thermo-face. */
+.thermo-animal-face {
+  position: absolute;
+  inset: 0;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--bg);
   box-shadow: 0 0 0 3px var(--dot-color), 0 2px 10px rgba(5, 8, 43, 0.15);
+  transition: transform 0.2s ease;
 }
+/* the marker itself lifts, not the circle: .thermo-animal is the element with
+   the stacking context, so raising it is what puts a growing circle over its
+   neighbour rather than under it */
+.thermo-animal:hover { z-index: 4; }
+.thermo-animal:hover .thermo-animal-face { transform: scale(1.12); }
 .thermo-animal-glyph {
   font-size: 1rem;
   line-height: 1;
@@ -801,11 +828,14 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   .thermo-switch,
   .thermo-switch-btn,
   .thermo-face,
+  .thermo-animal-face,
   .thermo-caption { transition: none; }
-  .thermo-dot:hover .thermo-face { transform: none; }
+  .thermo-dot:hover .thermo-face,
+  .thermo-animal:hover .thermo-animal-face { transform: none; }
   /* the z's are motion and nothing but; without it they would stack up
      unmoving in one spot, so drop them rather than freeze them */
-  .thermo-dot:hover .thermo-zzz span { animation: none; }
+  .thermo-dot:hover .thermo-zzz span,
+  .thermo-animal:hover .thermo-zzz span { animation: none; }
 }
 /* Stack the two columns before the right column gets narrower than the plot's
    own width, and before the box's contents outgrow the carousel's height and
@@ -933,16 +963,38 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   box-shadow: var(--shadow-card);
 }
 .news-card .news-thumb.no-photo { background: var(--bg-alt); }
+/* Buttons rather than links-in-prose. align-self keeps them shrink-wrapped and
+   centred instead of stretching to the overlay's full width. */
 .news-overlay .news-more {
-  display: inline-block;
+  align-self: center;
   margin-top: 0.7rem;
+  padding: 0.4rem 0.9rem;
+  border: 2px solid var(--blue-500);
+  border-radius: 4px;
+  background: none;
   font-family: var(--font-display);
-  font-size: 0.8rem;
-  letter-spacing: 0.02em;
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
   color: var(--blue-500);
-  text-underline-offset: 2px;
+  transition: background 0.25s ease, color 0.25s ease;
 }
-.news-overlay .news-more:hover { color: var(--navy-900); }
+.news-overlay .news-more:hover {
+  background: var(--blue-500);
+  color: #fff;
+}
+/* The paper button swaps its label for the citation on hover. Both live in the
+   same grid cell so the button is already as wide as the longer of the two and
+   nothing reflows mid-swap. */
+.news-overlay .news-more-paper { display: grid; }
+.news-overlay .news-more-paper > span {
+  grid-area: 1 / 1;
+  transition: opacity 0.2s ease;
+}
+.news-overlay .news-more-paper .news-more-alt { opacity: 0; }
+.news-overlay .news-more-paper:hover .news-more-label { opacity: 0; }
+.news-overlay .news-more-paper:hover .news-more-alt { opacity: 1; }
 .news-card .news-thumb img {
   display: block;
   width: 100%;
@@ -954,13 +1006,18 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   inset: 0;
   display: flex;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
+  /* `safe` keeps overflowing content reachable instead of clipping it off the
+     top; the plain value above is the fallback where safe is not supported. */
+  justify-content: safe center;
+  /* A visible scrollbar takes its width out of the content box on the right
+     only, which is what shifted the centred text a few px left on the tiles
+     with long titles. scrollbar-gutter: stable both-edges was the first fix and
+     depends on both-edges being supported; hiding the scrollbar outright does
+     not. Content still scrolls by wheel, touch and keyboard. */
   overflow-y: auto;
-  /* Reserve the scrollbar's width on BOTH sides. Long titles overflow and pull
-     in a scrollbar, which eats into the content box on the right only -- that
-     is what shifted the centred text a few px left on some tiles and not
-     others. Gutters on both edges keep the centring honest either way. */
-  scrollbar-gutter: stable both-edges;
+  scrollbar-width: none;
   padding: 1.25rem;
   text-align: center;
   background: rgba(242, 240, 234, 0.86);
@@ -969,6 +1026,7 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   opacity: 0;
   transition: opacity 0.3s ease;
 }
+.news-overlay::-webkit-scrollbar { display: none; }
 .news-card .news-thumb:hover .news-overlay { opacity: 1; }
 .news-overlay time {
   display: block;

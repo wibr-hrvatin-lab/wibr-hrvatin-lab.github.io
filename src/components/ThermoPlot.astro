@@ -57,8 +57,16 @@ const plotVars = [
       <span class="thermo-stem" aria-hidden="true"></span>
       {species.map((sp) => (
         <span class="thermo-animal">
-          <span class:list={["thermo-animal-glyph", { "is-art": sp.art }]} aria-hidden={!sp.art}>
-            {sp.art ? <Tardigrade /> : sp.glyph}
+          {/* The circle is its own element, exactly as .thermo-face is for a
+              person: it grows on hover, and the caption and z's must not grow
+              with it, so they cannot be its children. */}
+          <span class="thermo-animal-face">
+            <span class:list={["thermo-animal-glyph", { "is-art": sp.art }]} aria-hidden={!sp.art}>
+              {sp.art ? <Tardigrade /> : sp.glyph}
+            </span>
+          </span>
+          <span class="thermo-zzz" aria-hidden="true">
+            <span>z</span><span>z</span><span>z</span>
           </span>
           <span class="thermo-caption">
             <strong>{sp.name}</strong>
