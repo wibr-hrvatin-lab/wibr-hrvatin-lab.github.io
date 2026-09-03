@@ -726,7 +726,12 @@ h2.outside-heading { margin: 0 0 1.75rem; }
    the stacking context, so raising it is what puts a growing circle over its
    neighbour rather than under it */
 .thermo-animal:hover { z-index: 4; }
-.thermo-animal:hover .thermo-animal-face { transform: scale(1.12); }
+/* z-index 6 for the same reason .thermo-face has it: it has to beat the z's at
+   3, or they are drawn over the circle instead of rising from behind it. */
+.thermo-animal:hover .thermo-animal-face {
+  z-index: 6;
+  transform: scale(1.12);
+}
 .thermo-animal-glyph {
   font-size: 1rem;
   line-height: 1;
@@ -965,24 +970,31 @@ h2.outside-heading { margin: 0 0 1.75rem; }
 .news-card .news-thumb.no-photo { background: var(--bg-alt); }
 /* Buttons rather than links-in-prose. align-self keeps them shrink-wrapped and
    centred instead of stretching to the overlay's full width. */
+/* Same pill as .thermo-switch-btn, down to the values, since both now sit on a
+   dark panel: translucent white on the dark fill, and the gold glow on hover. */
 .news-overlay .news-more {
   align-self: center;
   margin-top: 0.7rem;
-  padding: 0.4rem 0.9rem;
-  border: 2px solid var(--blue-500);
-  border-radius: 4px;
-  background: none;
+  padding: 0.4rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
   font-family: var(--font-display);
   font-size: 0.78rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   text-decoration: none;
-  color: var(--blue-500);
-  transition: background 0.25s ease, color 0.25s ease;
+  color: #fff;
+  box-shadow: 0 0 0 rgba(255, 183, 3, 0);
+  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease,
+              box-shadow 0.3s ease, transform 0.2s ease;
 }
 .news-overlay .news-more:hover {
-  background: var(--blue-500);
-  color: #fff;
+  background: none;
+  border-color: var(--gold-400);
+  color: var(--gold-400);
+  box-shadow: 0 0 28px 6px rgba(255, 183, 3, 0.45);
+  transform: translateY(-2px);
 }
 /* The paper button swaps its label for the citation on hover. Both live in the
    same grid cell so the button is already as wide as the longer of the two and
@@ -1020,7 +1032,10 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   scrollbar-width: none;
   padding: 1.25rem;
   text-align: center;
-  background: rgba(242, 240, 234, 0.86);
+  /* Dark blue rather than the light taupe this was, so it reads as part of the
+     same family as the thermogram panel. Everything inside it went light to
+     match: the date, the title and the buttons. */
+  background: rgba(10, 16, 62, 0.88);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   opacity: 0;
@@ -1032,13 +1047,13 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   display: block;
   font-size: 0.95rem;
   letter-spacing: 0.04em;
-  color: var(--blue-500);
+  color: rgba(255, 255, 255, 0.7);
   margin-bottom: 0.5rem;
 }
 .news-overlay p {
   margin: 0;
   font-size: 1.1rem;
-  color: var(--ink);
+  color: #fff;
 }
 /* No hover to reveal on touch screens, and nothing to reveal without a photo. */
 .news-card .news-thumb.no-photo .news-overlay { opacity: 1; }
