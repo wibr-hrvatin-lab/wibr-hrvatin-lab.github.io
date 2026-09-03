@@ -252,9 +252,9 @@ h2.outside-heading {
   letter-spacing: 0.06em;
   font-weight: 500;
 }
-/* Both section headings keep their thermal rule, centred over the title. */
+/* No thermal rule over either section heading. */
 h2.alumni-heading::before,
-h2.outside-heading::before { margin-inline: auto; }
+h2.outside-heading::before { content: none; }
 
 /* Research page — overview up top, then alternating text/image rows */
 .research-overview {
@@ -390,9 +390,10 @@ h2.outside-heading { margin: 0 0 1.75rem; }
    The axis being fluid is safe only because the beeswarm assigns slots against
    AXIS_LENGTH = a *floor* on the axis rather than a typical length -- a longer
    axis just spreads the faces further apart, so slots packed for the floor
-   never overlap above it. The layout's real minimum is ~255px (just above the
-   960px breakpoint); the floor is set at 230px for headroom, and .thermo-plot's
-   min-height enforces it. Keep it equal to AXIS_LENGTH in team.astro. */
+   never overlap above it. The layout's real axis runs ~260-305px (the carousel
+   is only so tall); the floor is set at 230px for headroom, and .thermo-plot's
+   min-height enforces it. Keep it equal to AXIS_LENGTH in team.astro. Both the
+   floor and the real range land on four lanes, so no width is wasted. */
 .social-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
@@ -421,35 +422,28 @@ h2.outside-heading { margin: 0 0 1.75rem; }
 .thermo-plot {
   --thermo-axis-len: 230px;  /* the floor; keep equal to AXIS_LENGTH in team.astro */
   --thermo-size: 46px;       /* face diameter; +3px of ring, so 52px visible */
-  --thermo-lane: 54px;       /* horizontal step between dodge lanes: 52 + air */
-  --thermo-labels: 28px;     /* left gutter holding the tick labels */
-  /* Bar centre to the nearest face edge. Only 14px, so the ring lands 7px off
-     the bar: the first-slot faces used to sit 15px clear and read as adrift.
-     DOT_GAP in team.astro is 52 to match the visible diameter, and 52 is also
-     the largest value that still packs these eight sleepers into two slots per
-     side on the shortest axis -- 53 needs three, which will not fit the
-     column. Re-check that if the face size changes again. */
-  --thermo-gap: 14px;
-  /* half the face area: bar centre out to the outer edge of the widest slot.
-     --thermo-max comes from the markup and is the widest |slot| in use. */
-  --thermo-half: calc(
-    var(--thermo-gap) + var(--thermo-size) + (var(--thermo-max) - 1) * var(--thermo-lane)
-  );
-  /* a gutter's width of air on the right as well, so the bar sits on the
-     plot's true centre line rather than pushed right by the label gutter */
-  --thermo-centre: calc(var(--thermo-labels) + var(--thermo-half));
+  --thermo-lane: 54px;       /* horizontal step between lanes: 52px visible + air */
+  --thermo-labels: 40px;     /* room for the tick labels left of the bar */
+  --thermo-gap: 12px;        /* bar edge to the first lane's faces */
   position: relative;
   flex: 1;
   min-height: var(--thermo-axis-len);
-  width: calc(2 * var(--thermo-centre));
+  width: calc(
+    var(--thermo-labels) + 8px + var(--thermo-gap)
+    + (var(--thermo-lanes) - 1) * var(--thermo-lane) + var(--thermo-size)
+  );
   margin: 0 auto;
 }
+/* Above the stems (z-index 0) and faces (1) so a stem can overshoot into the
+   bar and be covered by it -- see .thermo-stem. Safe because with one-sided
+   lanes no face ever overlaps the bar horizontally. */
 .thermo-axis {
   position: absolute;
-  left: calc(var(--thermo-centre) - 4px);
+  left: var(--thermo-labels);
   top: 0;
   bottom: 0;
   width: 8px;
+  z-index: 2;
 }
 .thermo-bar {
   position: absolute;
@@ -462,31 +456,17 @@ h2.outside-heading { margin: 0 0 1.75rem; }
 }
 .thermo-tick {
   position: absolute;
-  left: 0;
-  /* 6px of clearance to the outermost face rather than 8px, and a notch
-     smaller than the old labels: "60\00b0F" has to fit the gutter without
-     spilling past the plot's left edge */
-  width: calc(var(--thermo-labels) - 6px);
-  text-align: right;
+  right: calc(100% + 8px);   /* just left of the bar */
   transform: translateY(50%);
   font-family: var(--font-display);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   letter-spacing: 0.04em;
   white-space: nowrap;
   color: rgba(255, 255, 255, 0.55);
 }
 .thermo-dot {
   position: absolute;
-  /* signed offset from the bar's centre line: --slot carries the side, --mag
-     its magnitude. |slot| = 1 puts the face's near edge --thermo-gap off the
-     bar; each slot beyond that steps out one lane. */
-  left: calc(
-    var(--thermo-centre)
-    + var(--slot) * (
-      var(--thermo-gap) + var(--thermo-size) / 2 + (var(--mag) - 1) * var(--thermo-lane)
-    )
-    - var(--thermo-size) / 2
-  );
+  left: calc(var(--thermo-labels) + 8px + var(--thermo-gap) + var(--lane) * var(--thermo-lane));
   width: var(--thermo-size);
   height: var(--thermo-size);
   /* `bottom` is set inline as a percentage of the axis, and this pulls the box
@@ -503,27 +483,21 @@ h2.outside-heading { margin: 0 0 1.75rem; }
    compared across all the dots rather than only within one. */
 .thermo-stem {
   position: absolute;
+  right: 100%;
   top: 50%;
   z-index: 0;
-  height: 2px;
-  margin-top: -1px;
-  /* Reaches from the face back to the bar, less 3px rather than the bar's full
-     4px half-width, so it tucks a pixel under the bar instead of leaving a
-     rounding-width hairline gap. The old fade ran out to 14% white, which on
-     navy is invisible -- an outer-slot stem is 64px long and appeared to stop
-     well short of the bar. It now stays visible along its whole length. */
-  width: calc(var(--thermo-gap) + (var(--mag) - 1) * var(--thermo-lane) - 3px);
-}
-/* Faces right of the bar trail their stem leftward and vice versa, so the
-   colour always sits at the face end and fades toward the bar. Two rules
-   because a custom property cannot flip which edge is anchored. */
-.thermo-dot[data-side="right"] .thermo-stem {
-  right: 100%;
-  background: linear-gradient(to left, var(--dot-color) 30%, rgba(255, 255, 255, 0.6));
-}
-.thermo-dot[data-side="left"] .thermo-stem {
-  left: 100%;
-  background: linear-gradient(to right, var(--dot-color) 30%, rgba(255, 255, 255, 0.6));
+  height: 3px;
+  margin-top: -1.5px;
+  /* Deliberately overshoots the bar by 8px -- its own width -- instead of
+     stopping at the bar's edge. Stopping exactly at the edge is what kept
+     reading as a gap: any sub-pixel rounding in the lane arithmetic, and the
+     3px ring drawn over the stem's own near end, leave a hairline. The bar
+     sits at z-index 2 so the overshoot is covered rather than drawn across it,
+     which means this cannot come apart however the arithmetic rounds. */
+  width: calc(var(--thermo-gap) + var(--lane) * var(--thermo-lane) + 8px);
+  /* solid, not fading out toward the bar: the old fade ended at 14% white,
+     invisible on navy, so long stems looked like they stopped short */
+  background: linear-gradient(to left, var(--dot-color) 40%, rgba(255, 255, 255, 0.65));
 }
 .thermo-face {
   position: absolute;
@@ -603,9 +577,9 @@ h2.outside-heading { margin: 0 0 1.75rem; }
 }
 /* Stack the two columns before the carousel gets too narrow to read -- and
    before the right column gets narrower than the plot's own fixed width. That
-   width is 284px and the box's padding now eats into the column too, so the
-   crossover sits just under 960px. */
-@media (max-width: 960px) {
+   width is 268px at four lanes, and the box's padding eats into the column on
+   top of it, so the crossover sits a little under 920px. */
+@media (max-width: 920px) {
   .social-layout { grid-template-columns: 1fr; gap: 2rem; }
   .social-layout .carousel { margin: 0 auto; }
   /* stacked, nothing is driving the row height any more, so give the axis a
