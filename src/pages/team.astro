@@ -64,65 +64,6 @@ const sampleThermal = (fraction) => {
   return `rgb(${r}, ${g}, ${b})`;
 };
 
-const sleepers = current
-  .filter((m) => m.data.sleepTemp !== undefined)
-  .sort((a, b) => a.data.sleepTemp - b.data.sleepTemp);
-
-// The axis is padded past the observed range for two reasons: the coldest
-// sleeper shouldn't land on pure navy (it reads as black rather than as a
-// colour), and a lab that all sleeps at one temperature gets a single
-// mid-gradient dot instead of a divide-by-zero.
-const coldest = sleepers.length ? sleepers[0].data.sleepTemp : 0;
-const warmest = sleepers.length ? sleepers[sleepers.length - 1].data.sleepTemp : 0;
-const axisPad = Math.max((warmest - coldest) * 0.18, 1.5);
-const axisMin = coldest - axisPad;
-const axisMax = warmest + axisPad;
-const fractionOf = (temp) => (temp - axisMin) / (axisMax - axisMin);
-
-// slug -> ring colour for the band's faces
-const ringColors = new Map(
-  sleepers.map((m) => [m.slug, sampleThermal(fractionOf(m.data.sleepTemp))])
-);
-
-// Beeswarm along a vertical axis, cold at the bottom. Anyone who would collide
-// with an already-placed face is pushed out one lane to the right, so the two
-// people who both sleep at 70 sit side by side rather than on top of each
-// other. This dodged to both sides of the bar for a while: it was narrower,
-// but it left no room for the tick labels beside the bar and the outer faces
-// read as adrift. One side only.
-// Distances are px measured against the axis's own length. The axis is fluid
-// (it fills the panel, so the bar ends level with the carousel), so this is
-// deliberately a FLOOR on that length rather than a typical value: slots
-// packed for the floor stay un-overlapped on any longer axis.
-// --thermo-axis-len in global.css enforces the floor as a min-height.
-const AXIS_LENGTH = 230; // keep equal to --thermo-axis-len in global.css
-// Headroom note: the lane count is driven by the densest stretch of the
-// distribution, not the head count. Five sleepers now sit within 2 F of each
-// other (68, 68, 69, 70, 70) and no two of them can share a lane unless the
-// faces shrink below ~26px, so that cluster alone costs five lanes and 414px of
-// the column. The columns are already even; another sleeper in that same 2 F
-// would need either smaller faces or a different treatment for near-ties.
-const DOT_GAP = 52;      // --thermo-size (46px) plus its 3px ring either side
-const placed = [];
-const thermoDots = sleepers.map((m) => {
-  const fraction = fractionOf(m.data.sleepTemp);
-  const y = fraction * AXIS_LENGTH;
-  let lane = 0;
-  while (placed.some((d) => d.lane === lane && Math.abs(d.y - y) < DOT_GAP)) lane += 1;
-  placed.push({ y, lane });
-  // The band shows the candid hover photo rather than the headshot the card
-  // leads with, falling back to the headshot for anyone without a second one.
-  // Resolved here so the markup below doesn't have to carry the crop fields for
-  // both, and so each photo keeps the crop the editor saved for it.
-  const face = m.data.photo2
-    ? { src: m.data.photo2, position: m.data.photo2Position, zoom: m.data.photo2Zoom }
-    : m.data.photo
-      ? { src: m.data.photo, position: m.data.photoPosition, zoom: m.data.photoZoom }
-      : null;
-  return { member: m, fraction, lane, face, color: ringColors.get(m.slug) };
-});
-const thermoLanes = thermoDots.length ? Math.max(...thermoDots.map((d) => d.lane)) + 1 : 0;
-
 // --- Model systems ---------------------------------------------------------
 // Our animals are housed at 22 C day-to-day. They sit on the far side of the
 // bar from the people: 22 C is 71.6 F, right in the densest part of the lab's
@@ -130,43 +71,136 @@ const thermoLanes = thermoDots.length ? Math.max(...thermoDots.map((d) => d.lane
 // third wider. Outboard of the tick labels rather than between them and the
 // bar, so their stem crosses the label gutter at a height where there is no
 // tick (71.6 falls between the 70 and 75 marks) instead of sitting on one.
-// Guarded on the fraction so that if the lab's own range ever moves off 22 C,
-// they are dropped rather than drawn off the axis.
-// 22 C is the vivarium setpoint for the mice and hamsters. The tardigrades sit
-// at ambient building temperature, which is an ESTIMATE -- research buildings
-// here run 21-23 C, and the animal rooms' 22 C is inside that band, so all
-// three share one figure and one row on the chart. Change this if the real
-// setpoint is known. Anything that needed its own temperature would need its
-// own row, and rows this close together would overlap and collide with the
-// 70 F tick, so it would want lane dodging like the faces have.
-const ROOM_TEMP_C = 22;   // the real datum; the caption shows it rounded, in F
 // Unicode has no tardigrade, so that one is drawn -- see components/Tardigrade.
 // The other two are emoji, greyscaled in CSS to sit with the drawing.
+const ROOM_TEMP_C = 22;   // the real datum; the caption shows it rounded, in F
 const MODEL_SYSTEMS = [
   { name: 'Mice', glyph: '\u{1F42D}' },
   { name: 'Hamsters', glyph: '\u{1F439}' },
   { name: 'Tardigrades', art: true },
 ];
 const roomTempF = (ROOM_TEMP_C * 9) / 5 + 32;
-const roomFraction = sleepers.length ? fractionOf(roomTempF) : -1;
-const showRoomTemp = roomFraction >= 0 && roomFraction <= 1;
-// ringed in the colour of their own place on the scale, exactly as the faces are
-const roomColor = sampleThermal(Math.min(Math.max(roomFraction, 0), 1));
 
-// The two panels. Internal temperature is a copy of ambient for now -- when it
-// gets its own data, only this list and the props passed to <ThermoPlot> change.
-const VIEWS = [
-  { key: 'ambient', label: 'Ambient temperature' },
-  { key: 'internal', label: 'Internal temperature' },
-];
+// Both panels are built by the same function, differing only in the temperature
+// they read off a person and how they lay the faces out.
+//   Ambient  -- where each person sets their thermostat, so they spread along
+//               the axis and dodge into lanes to avoid overlapping.
+//   Internal -- core body temperature, which is the same for everyone, so they
+//               land on one line and are deliberately allowed to overlap.
+// 98 F rather than the familiar 98.6: that figure is Wunderlich's from 1868 and
+// runs about a degree high. Modern measured means sit near 97.5-97.9 F.
+const INTERNAL_TEMP_F = 98;
 
-const TICK_STEP = 5;
-const ticks = [];
-if (sleepers.length) {
-  for (let t = Math.ceil(axisMin / TICK_STEP) * TICK_STEP; t <= axisMax; t += TICK_STEP) {
-    ticks.push({ temp: t, fraction: fractionOf(t) });
+// Distances are px measured against the axis's own length. The axis is fluid
+// (it fills the panel, so the bar ends level with the carousel), so this is
+// deliberately a FLOOR on that length rather than a typical value: lanes
+// packed for the floor stay un-overlapped on any longer axis.
+// --thermo-axis-len in global.css enforces the floor as a min-height.
+const AXIS_LENGTH = 230; // keep equal to --thermo-axis-len in global.css
+const DOT_GAP = 52;      // --thermo-size (46px) plus its 3px ring either side
+// Headroom note, for the dodged panel: the lane count is driven by the densest
+// stretch of the distribution, not the head count. Five sleepers sit within 2 F
+// of each other (68, 68, 69, 70, 70) and no two of them can share a lane unless
+// the faces shrink below ~26px, so that cluster alone costs five lanes and
+// 426px of the column. The columns are already even; another sleeper in that
+// same 2 F band would need smaller faces or a different treatment for near-ties.
+
+const buildView = ({ members, tempOf, tickStep, dodge }) => {
+  const people = members
+    .filter((m) => tempOf(m) !== undefined)
+    .sort((a, b) => tempOf(a) - tempOf(b));
+
+  // The axis is padded past the observed range for two reasons: the coldest
+  // face shouldn't land on pure navy (it reads as black rather than as a
+  // colour), and a lab that is all at one temperature gets a single
+  // mid-gradient dot instead of a divide-by-zero.
+  const coldest = people.length ? tempOf(people[0]) : 0;
+  const warmest = people.length ? tempOf(people[people.length - 1]) : 0;
+  const pad = Math.max((warmest - coldest) * 0.18, 1.5);
+  const axisMin = coldest - pad;
+  const axisMax = warmest + pad;
+  const fractionOf = (temp) => (temp - axisMin) / (axisMax - axisMin);
+
+  const placed = [];
+  const dots = people.map((m, i) => {
+    const temp = tempOf(m);
+    const fraction = fractionOf(temp);
+    let lane = i; // undodged: a lane each, and the caller's tight lane step
+                  // then makes them overlap rather than sit side by side
+    if (dodge) {
+      const y = fraction * AXIS_LENGTH;
+      lane = 0;
+      while (placed.some((d) => d.lane === lane && Math.abs(d.y - y) < DOT_GAP)) lane += 1;
+      placed.push({ y, lane });
+    }
+    // The band shows the candid hover photo rather than the headshot the card
+    // leads with, falling back to the headshot for anyone without a second one.
+    // Resolved here so the markup doesn't have to carry the crop fields for
+    // both, and so each photo keeps the crop the editor saved for it.
+    const face = m.data.photo2
+      ? { src: m.data.photo2, position: m.data.photo2Position, zoom: m.data.photo2Zoom }
+      : m.data.photo
+        ? { src: m.data.photo, position: m.data.photoPosition, zoom: m.data.photoZoom }
+        : null;
+    return { member: m, temp, fraction, lane, face, color: sampleThermal(fraction) };
+  });
+
+  const ticks = [];
+  if (people.length) {
+    for (let t = Math.ceil(axisMin / tickStep) * tickStep; t <= axisMax; t += tickStep) {
+      ticks.push({ temp: t, fraction: fractionOf(t) });
+    }
   }
-}
+
+  // Model systems only appear on an axis whose range actually contains them --
+  // 22 C is nowhere near body temperature, so they drop off the internal panel
+  // rather than being drawn off the end of it.
+  const roomFraction = people.length ? fractionOf(roomTempF) : -1;
+  const showRoomTemp = roomFraction >= 0 && roomFraction <= 1;
+
+  return {
+    dots,
+    ticks,
+    lanes: dots.length ? Math.max(...dots.map((d) => d.lane)) + 1 : 0,
+    roomFraction,
+    showRoomTemp,
+    roomColor: sampleThermal(Math.min(Math.max(roomFraction, 0), 1)),
+  };
+};
+
+const views = [
+  {
+    key: 'ambient',
+    label: 'Ambient temperature',
+    ...buildView({
+      members: current,
+      tempOf: (m) => m.data.sleepTemp,
+      tickStep: 5,
+      dodge: true,
+    }),
+  },
+  {
+    key: 'internal',
+    label: 'Internal temperature',
+    // no sleepTemp filter: core body temperature applies to everyone, whether
+    // or not they told us where they set the thermostat
+    // Well under the 52px a face occupies with its ring, so they shingle over
+    // each other. 22px is the most that still keeps this panel narrower than
+    // the ambient one, so the panel's width does not change when you switch.
+    laneStep: 22,
+    ...buildView({
+      members: current,
+      tempOf: () => INTERNAL_TEMP_F,
+      // 5 F steps would put no tick at all inside the 96.5-99.5 F axis that a
+      // single-temperature panel produces
+      tickStep: 1,
+      dodge: false,
+    }),
+  },
+];
+// worth rendering the panel at all only if some view has faces to plot
+const hasThermo = views.some((v) => v.dots.length > 0);
+
 ---
 <Base title="Team">
   <section class="block">
@@ -234,12 +268,12 @@ if (sleepers.length) {
     </div>
   </section>
 
-  {(social.length > 0 || thermoDots.length > 0) && (
+  {(social.length > 0 || hasThermo) && (
     <section class="block outside-block">
       <div class="wrap">
         <h2 class="outside-heading">Outside of the lab</h2>
         <div
-          class:list={["social-layout", { single: social.length === 0 || thermoDots.length === 0 }]}
+          class:list={["social-layout", { single: social.length === 0 || !hasThermo }]}
         >
           {social.length > 0 && (
           <div class="carousel" data-carousel>
@@ -293,7 +327,7 @@ if (sleepers.length) {
           </div>
           )}
 
-          {thermoDots.length > 0 && (
+          {hasThermo && (
           <div class="thermogram" data-thermo>
             {/* Closed until a view is picked, which makes the chart depend on
                 the toggle script below. A noscript override was tried and
@@ -306,7 +340,7 @@ if (sleepers.length) {
                 sitewide, and this line is meant to be the body serif. */}
             <p class="thermo-question">What temperature does our lab like to sleep at?</p>
             <div class="thermo-switch">
-              {VIEWS.map((v) => (
+              {views.map((v) => (
                 <button
                   type="button"
                   class="thermo-switch-btn"
@@ -317,19 +351,21 @@ if (sleepers.length) {
                 </button>
               ))}
             </div>
-            {/* Both panels are the same chart for now. The inactive one carries
-                [hidden], which also stops its face photos loading. */}
+            {/* The inactive panel carries [hidden], which also stops its face
+                photos loading. */}
             <div class="thermo-views" aria-hidden="true">
-              {VIEWS.map((v) => (
+              {views.map((v) => (
                 <div class="thermo-view" data-view={v.key} hidden>
                   <ThermoPlot
-                    dots={thermoDots}
-                    ticks={ticks}
-                    lanes={thermoLanes}
+                    dots={v.dots}
+                    ticks={v.ticks}
+                    lanes={v.lanes}
+                    laneStep={v.laneStep}
                     species={MODEL_SYSTEMS}
-                    showRoomTemp={showRoomTemp}
-                    roomFraction={roomFraction}
-                    roomColor={roomColor}
+                    speciesSlots={MODEL_SYSTEMS.length}
+                    showRoomTemp={v.showRoomTemp}
+                    roomFraction={v.roomFraction}
+                    roomColor={v.roomColor}
                     roomTempF={roomTempF}
                   />
                 </div>

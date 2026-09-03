@@ -13,7 +13,15 @@ interface Props {
   dots: any[];
   ticks: { temp: number; fraction: number }[];
   lanes: number;
+  /* px between lanes. Omitted, the stylesheet's own 52px applies, which is one
+     visible face diameter and so puts the faces edge to edge. Pass something
+     smaller for a panel that wants them overlapping. */
+  laneStep?: number;
   species: { name: string; glyph?: string; art?: boolean }[];
+  /* How many species-circle widths to reserve left of the bar, independent of
+     whether the markers are actually drawn. Keeping it constant across panels
+     is what stops the bar jumping sideways when you switch between them. */
+  speciesSlots?: number;
   showRoomTemp: boolean;
   roomFraction: number;
   roomColor: string;
@@ -21,12 +29,18 @@ interface Props {
 }
 import Tardigrade from './Tardigrade.astro';
 
-const { dots, ticks, lanes, species, showRoomTemp, roomFraction, roomColor, roomTempF } = Astro.props;
+const {
+  dots, ticks, lanes, laneStep, species, speciesSlots, showRoomTemp,
+  roomFraction, roomColor, roomTempF,
+} = Astro.props;
+
+const plotVars = [
+  `--thermo-lanes: ${lanes}`,
+  `--thermo-species: ${speciesSlots ?? species.length}`,
+  ...(laneStep === undefined ? [] : [`--thermo-lane: ${laneStep}px`]),
+].join('; ');
 ---
-<div
-  class="thermo-plot"
-  style={`--thermo-lanes: ${lanes}; --thermo-species: ${showRoomTemp ? species.length : 0}`}
->
+<div class="thermo-plot" style={plotVars}>
   <div class="thermo-axis" aria-hidden="true">
     <div class="thermo-bar"></div>
     {ticks.map((t) => (
