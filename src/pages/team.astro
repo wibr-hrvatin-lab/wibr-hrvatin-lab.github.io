@@ -285,11 +285,14 @@ if (sleepers.length) {
           )}
 
           {thermoDots.length > 0 && (
-          {/* Closed until a view is picked, which makes the chart depend on
-              the toggle script below. A <noscript> override was tried and
-              dropped: Astro hoists and scopes <style> out of the template, so
-              it risked applying unconditionally and pinning the panel open. */}
           <div class="thermogram" data-thermo>
+            {/* Closed until a view is picked, which makes the chart depend on
+                the toggle script below. A noscript override was tried and
+                dropped: Astro hoists and scopes style tags out of the template,
+                so it risked applying unconditionally and pinning it open.
+                NB a comment cannot sit between the opening of a && expression
+                and the element it wraps -- Astro fails to parse it, which is
+                exactly where this comment started out. */}
             {/* Deliberately a <p>, not a heading: h1-h3 are the display face
                 sitewide, and this line is meant to be the body serif. */}
             <p class="thermo-question">What temperature does our lab like to sleep at?</p>
