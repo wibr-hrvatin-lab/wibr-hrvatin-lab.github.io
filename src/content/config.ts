@@ -53,6 +53,11 @@ const social = defineCollection({
     // crop of the carousel's 3:2 frame, written by the dev photo editor
     position: z.string().default('50% 50%'),
     zoom: z.number().default(1),
+    // When the photo was taken. The carousel runs newest first. Optional so an
+    // undated photo still shows rather than failing the build -- it sorts after
+    // everything dated, and `order` breaks ties among the undated. Never
+    // displayed; it is purely a sort key.
+    date: z.date().optional(),
     order: z.number().default(100),
   }),
 });

@@ -15,7 +15,16 @@ const alumni = all.filter((m) => m.data.status === 'alumni').sort((a, b) => {
 });
 const alumniRendered = await Promise.all(alumni.map((m) => m.render()));
 
-const social = (await getCollection('social')).sort((a, b) => a.data.order - b.data.order);
+// Newest photo first. Anything undated goes to the back rather than claiming to
+// be the newest, and falls back to `order` among its own kind.
+const social = (await getCollection('social')).sort((a, b) => {
+  const at = a.data.date?.getTime();
+  const bt = b.data.date?.getTime();
+  if (at !== undefined && bt !== undefined) return bt - at;
+  if (at !== undefined) return -1;
+  if (bt !== undefined) return 1;
+  return a.data.order - b.data.order;
+});
 
 const TIERS = [
   { key: 'leadership', label: null },
