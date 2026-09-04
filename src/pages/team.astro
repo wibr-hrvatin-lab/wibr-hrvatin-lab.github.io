@@ -168,38 +168,60 @@ const buildView = ({ members, tempOf, tickStep, dodge }) => {
   };
 };
 
+const ambient = buildView({
+  members: current,
+  tempOf: (m) => m.data.sleepTemp,
+  tickStep: 5,
+  dodge: true,
+});
+// no sleepTemp filter: core body temperature applies to everyone, whether or
+// not they told us where they set the thermostat. Undodged, because everyone
+// lands on the same point -- they collapse into the group circle instead.
+const internal = buildView({
+  members: current,
+  tempOf: () => INTERNAL_TEMP_F,
+  // 5 F steps would put no tick at all inside the 96.5-99.5 F axis that a
+  // single-temperature panel produces
+  tickStep: 1,
+  dodge: false,
+});
+
+// One dot per person carrying both panels' positions, so the switch can slide
+// them rather than swap one chart for another.
+const internalAt = new Map(internal.dots.map((d) => [d.member.slug, d]));
+const thermoDots = ambient.dots.map((d) => ({
+  member: d.member,
+  sleepTemp: d.temp,
+  face: d.face,
+  color: d.color,
+  bottomAmbient: d.fraction,
+  laneAmbient: d.lane,
+  bottomInternal: internalAt.get(d.member.slug)?.fraction ?? 0.5,
+}));
+
+// The lab-lunch photo stands in for the whole lab on the internal panel. Falls
+// back to whatever social photo is first rather than hard-failing if it is
+// renamed, and the marker is dropped entirely if there are no social photos.
+const groupSource =
+  social.find((entry) => entry.slug === 'celebratory_lab_lunch') ?? social[0];
+const group = groupSource
+  ? {
+      src: groupSource.data.image,
+      position: groupSource.data.position,
+      zoom: groupSource.data.zoom,
+      fraction: internal.dots.length ? internal.dots[0].fraction : 0.5,
+      color: internal.dots.length ? internal.dots[0].color : sampleThermal(0.5),
+      label: 'The whole lab',
+      temp: INTERNAL_TEMP_F,
+    }
+  : undefined;
+
+// only the button labels live here now; the chart itself is one shared plot
 const views = [
-  {
-    key: 'ambient',
-    label: 'Ambient temperature',
-    ...buildView({
-      members: current,
-      tempOf: (m) => m.data.sleepTemp,
-      tickStep: 5,
-      dodge: true,
-    }),
-  },
-  {
-    key: 'internal',
-    label: 'Internal temperature',
-    // no sleepTemp filter: core body temperature applies to everyone, whether
-    // or not they told us where they set the thermostat
-    // Well under the 52px a face occupies with its ring, so they shingle over
-    // each other. 22px is the most that still keeps this panel narrower than
-    // the ambient one, so the panel's width does not change when you switch.
-    laneStep: 22,
-    ...buildView({
-      members: current,
-      tempOf: () => INTERNAL_TEMP_F,
-      // 5 F steps would put no tick at all inside the 96.5-99.5 F axis that a
-      // single-temperature panel produces
-      tickStep: 1,
-      dodge: false,
-    }),
-  },
+  { key: 'ambient', label: 'Ambient temperature' },
+  { key: 'internal', label: 'Internal temperature' },
 ];
-// worth rendering the panel at all only if some view has faces to plot
-const hasThermo = views.some((v) => v.dots.length > 0);
+const hasThermo = thermoDots.length > 0;
 
 ---
 <Base title="Team">
@@ -351,25 +373,26 @@ const hasThermo = views.some((v) => v.dots.length > 0);
                 </button>
               ))}
             </div>
-            {/* The inactive panel carries [hidden], which also stops its face
-                photos loading. */}
+            {/* One plot for both panels. Switching sets data-active on the
+                .thermogram above; the plot's own custom properties do the rest,
+                which is what lets the faces slide instead of the chart being
+                swapped. */}
             <div class="thermo-views" aria-hidden="true">
-              {views.map((v) => (
-                <div class="thermo-view" data-view={v.key} hidden>
-                  <ThermoPlot
-                    dots={v.dots}
-                    ticks={v.ticks}
-                    lanes={v.lanes}
-                    laneStep={v.laneStep}
-                    species={MODEL_SYSTEMS}
-                    speciesSlots={MODEL_SYSTEMS.length}
-                    showRoomTemp={v.showRoomTemp}
-                    roomFraction={v.roomFraction}
-                    roomColor={v.roomColor}
-                    roomTempF={roomTempF}
-                  />
-                </div>
-              ))}
+              <div class="thermo-view">
+                <ThermoPlot
+                  dots={thermoDots}
+                  ticksAmbient={ambient.ticks}
+                  ticksInternal={internal.ticks}
+                  lanes={ambient.lanes}
+                  species={MODEL_SYSTEMS}
+                  speciesSlots={MODEL_SYSTEMS.length}
+                  showRoomTemp={ambient.showRoomTemp}
+                  roomFraction={ambient.roomFraction}
+                  roomColor={ambient.roomColor}
+                  roomTempF={roomTempF}
+                  group={group}
+                />
+              </div>
             </div>
           </div>
         )}
@@ -460,16 +483,16 @@ const hasThermo = views.some((v) => v.dots.length > 0);
     panel.dataset.ready = 'true';
 
     const buttons = [...panel.querySelectorAll('.thermo-switch-btn')];
-    const views = [...panel.querySelectorAll('.thermo-view')];
     const shell = panel.querySelector('.thermo-views');
-    if (!buttons.length || !views.length) return;
+    if (!buttons.length || !shell) return;
 
     buttons.forEach((button) => button.addEventListener('click', () => {
       const opening = !panel.classList.contains('is-open');
       panel.classList.add('is-open');
       shell.removeAttribute('aria-hidden');
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
-      views.forEach((v) => { v.hidden = v.dataset.view !== button.dataset.view; });
+      // the whole chart reads its positions off this
+      panel.dataset.active = button.dataset.view;
       // the views stay clipped until the slide finishes, or the chart would be
       // seen outside its row on the way open; see .is-settled
       if (opening) {

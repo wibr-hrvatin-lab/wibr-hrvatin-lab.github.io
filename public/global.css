@@ -588,8 +588,18 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   white-space: nowrap;
   color: rgba(255, 255, 255, 0.55);
 }
+/* Both panels' positions live on the dot; data-active on the .thermogram picks
+   which pair applies, so switching slides the faces instead of swapping charts.
+   `left` transitions even though --lane is the thing that changes: custom
+   properties are substituted at computed-value time, so left's own computed
+   length is what interpolates. */
 .thermo-dot {
   position: absolute;
+  bottom: var(--bottom-ambient);
+  --lane: var(--lane-ambient);
+  transition: bottom 0.7s cubic-bezier(0.4, 0, 0.2, 1),
+              left 0.7s cubic-bezier(0.4, 0, 0.2, 1),
+              opacity 0.45s ease;
   left: calc(
     var(--thermo-left) + var(--thermo-labels) + 8px + var(--thermo-gap)
     + var(--lane) * var(--thermo-lane)
@@ -604,6 +614,79 @@ h2.outside-heading { margin: 0 0 1.75rem; }
      what put one person's leader line on top of another's face. */
   margin-bottom: calc(var(--thermo-size) / -2);
 }
+/* On the internal panel everyone converges on one point and fades, leaving the
+   group circle that fades in underneath them. */
+.thermogram[data-active="internal"] .thermo-dot {
+  bottom: var(--bottom-internal);
+  --lane: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+/* Both scales sit on the axis at once and cross-fade. */
+.thermo-ticks {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.45s ease;
+}
+.thermo-ticks[data-set="internal"] { opacity: 0; }
+.thermogram[data-active="internal"] .thermo-ticks[data-set="ambient"] { opacity: 0; }
+.thermogram[data-active="internal"] .thermo-ticks[data-set="internal"] { opacity: 1; }
+/* 22 C is nowhere near body temperature, so the model systems leave rather
+   than being dragged to a position that would be a lie. */
+.thermo-animals { transition: opacity 0.45s ease; }
+.thermogram[data-active="internal"] .thermo-animals {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The whole lab as one circle, at body temperature. Bigger than a face because
+   it stands for all of them, and it arrives slightly after the faces start
+   moving so the collapse reads as cause and effect. */
+.thermo-group {
+  --thermo-group-size: 58px;
+  position: absolute;
+  left: calc(var(--thermo-left) + var(--thermo-labels) + 8px + var(--thermo-gap));
+  bottom: var(--bottom-internal);
+  width: var(--thermo-group-size);
+  height: var(--thermo-group-size);
+  margin-bottom: calc(var(--thermo-group-size) / -2);
+  z-index: 3;
+  opacity: 0;
+  transform: scale(0.55);
+  pointer-events: none;
+  transition: opacity 0.5s ease 0.15s,
+              transform 0.5s cubic-bezier(0.34, 1.3, 0.64, 1) 0.15s;
+}
+.thermogram[data-active="internal"] .thermo-group {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+.thermo-group-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--bg-alt);
+  box-shadow: 0 0 0 3px var(--dot-color), 0 2px 10px rgba(5, 8, 43, 0.15);
+  transition: transform 0.2s ease;
+}
+.thermo-group-face img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.thermo-group:hover .thermo-group-face {
+  z-index: 6;
+  transform: scale(1.1);
+}
+.thermo-group:hover .thermo-caption {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
 /* Stems sit in their own layer *below* every face, so the leader line of a
    face in an outer lane passes behind the faces it crosses rather than being
    drawn across them. .thermo-dot has z-index:auto, so these z-indexes are
@@ -665,7 +748,8 @@ h2.outside-heading { margin: 0 0 1.75rem; }
    :nth-child rules above, so all three z's were firing at once however
    the delays were written. That is what kept them looking stacked. */
 .thermo-dot:hover .thermo-zzz span,
-.thermo-animal:hover .thermo-zzz span {
+.thermo-animal:hover .thermo-zzz span,
+.thermo-group:hover .thermo-zzz span {
   animation-name: thermo-snooze;
   animation-duration: 2.4s;
   /* linear, not ease-out. A timing function applies between each *pair* of
@@ -845,11 +929,19 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   .thermo-animal-face,
   .thermo-caption { transition: none; }
   .thermo-dot:hover .thermo-face,
-  .thermo-animal:hover .thermo-animal-face { transform: none; }
+  .thermo-animal:hover .thermo-animal-face,
+  .thermo-group:hover .thermo-group-face { transform: none; }
+  /* the panel switch stops sliding and just cuts */
+  .thermo-dot,
+  .thermo-ticks,
+  .thermo-animals,
+  .thermo-group { transition: none; }
+  .thermo-group { transform: none; }
   /* the z's are motion and nothing but; without it they would stack up
      unmoving in one spot, so drop them rather than freeze them */
   .thermo-dot:hover .thermo-zzz span,
-  .thermo-animal:hover .thermo-zzz span { animation: none; }
+  .thermo-animal:hover .thermo-zzz span,
+  .thermo-group:hover .thermo-zzz span { animation: none; }
 }
 /* Stack the two columns before the right column gets narrower than the plot's
    own width, and before the box's contents outgrow the carousel's height and

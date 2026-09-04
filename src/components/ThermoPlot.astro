@@ -1,52 +1,65 @@
 ---
 /*
   The thermogram plot: gradient bar, tick labels, the model-system circles left
-  of it and the beeswarm of faces right of it. Pulled out of team.astro so the
-  Ambient and Internal panels can each render one -- they are the same chart for
-  now, and duplicating this much markup inline would guarantee they drift apart.
+  of it and the beeswarm of faces right of it.
+
+  Deliberately ONE plot serving both panels rather than one per panel. Switching
+  Ambient/Internal only flips data-active on the .thermogram, and every moving
+  part reads its position from a custom property that the two states set
+  differently -- so the faces slide between positions and the two tick sets
+  cross-fade instead of the whole chart being swapped out.
 
   Everything positional is computed by the caller and arrives as props, because
-  the lane assignment has to agree with the CSS custom properties in
-  global.css (see the AXIS_LENGTH / --thermo-axis-len contract there).
+  the lane assignment has to agree with the CSS custom properties in global.css
+  (see the AXIS_LENGTH / --thermo-axis-len contract there).
 */
 interface Props {
+  /* one entry per person, carrying BOTH panels' positions */
   dots: any[];
-  ticks: { temp: number; fraction: number }[];
+  ticksAmbient: { temp: number; fraction: number }[];
+  ticksInternal: { temp: number; fraction: number }[];
+  /* ambient's lane count: it is the wider panel, so it sets the plot's width
+     for both, which is what stops the bar moving when you switch */
   lanes: number;
-  /* px between lanes. Omitted, the stylesheet's own 52px applies, which is one
-     visible face diameter and so puts the faces edge to edge. Pass something
-     smaller for a panel that wants them overlapping. */
-  laneStep?: number;
   species: { name: string; glyph?: string; art?: boolean }[];
-  /* How many species-circle widths to reserve left of the bar, independent of
-     whether the markers are actually drawn. Keeping it constant across panels
-     is what stops the bar jumping sideways when you switch between them. */
   speciesSlots?: number;
   showRoomTemp: boolean;
   roomFraction: number;
   roomColor: string;
   roomTempF: number;
+  /* the single circle everyone collapses into on the internal panel; absent if
+     there are no social photos to draw it from */
+  group?: { src: string; position: string; zoom: number; fraction: number; color: string; label: string; temp: number };
 }
 import Tardigrade from './Tardigrade.astro';
 
 const {
-  dots, ticks, lanes, laneStep, species, speciesSlots, showRoomTemp,
-  roomFraction, roomColor, roomTempF,
+  dots, ticksAmbient, ticksInternal, lanes, species, speciesSlots,
+  showRoomTemp, roomFraction, roomColor, roomTempF, group,
 } = Astro.props;
 
 const plotVars = [
   `--thermo-lanes: ${lanes}`,
   `--thermo-species: ${speciesSlots ?? species.length}`,
-  ...(laneStep === undefined ? [] : [`--thermo-lane: ${laneStep}px`]),
 ].join('; ');
+const pct = (f: number) => `${(f * 100).toFixed(2)}%`;
 ---
 <div class="thermo-plot" style={plotVars}>
   <div class="thermo-axis" aria-hidden="true">
     <div class="thermo-bar"></div>
-    {ticks.map((t) => (
-      <span class="thermo-tick" style={`bottom: ${(t.fraction * 100).toFixed(2)}%`}>
-        {t.temp}&deg;F
-      </span>
+    {/* Both scales are in the DOM at once and cross-fade, which is what makes
+        the axis labels appear to swap rather than cut. */}
+    {[
+      { set: 'ambient', ticks: ticksAmbient },
+      { set: 'internal', ticks: ticksInternal },
+    ].map((scale) => (
+      <div class="thermo-ticks" data-set={scale.set}>
+        {scale.ticks.map((t) => (
+          <span class="thermo-tick" style={`bottom: ${pct(t.fraction)}`}>
+            {t.temp}&deg;F
+          </span>
+        ))}
+      </div>
     ))}
   </div>
   {showRoomTemp && (
@@ -76,10 +89,10 @@ const plotVars = [
       ))}
     </div>
   )}
-  {dots.map(({ member, fraction, lane, face, color }) => (
+  {dots.map(({ member, sleepTemp, bottomAmbient, laneAmbient, bottomInternal, face, color }) => (
     <div
       class="thermo-dot"
-      style={`bottom: ${(fraction * 100).toFixed(2)}%; --lane: ${lane}; --dot-color: ${color}`}
+      style={`--bottom-ambient: ${pct(bottomAmbient)}; --bottom-internal: ${pct(bottomInternal)}; --lane-ambient: ${laneAmbient}; --dot-color: ${color}`}
     >
       <span class="thermo-stem" aria-hidden="true"></span>
       {/* the face gets its own wrapper because the photo carries an
@@ -109,8 +122,35 @@ const plotVars = [
           title attribute so screen readers and touch users still get it. */}
       <span class="thermo-caption">
         <strong>{member.data.name}</strong>
-        <span class="thermo-temp">sleeps at {member.data.sleepTemp}&deg;F</span>
+        <span class="thermo-temp">sleeps at {sleepTemp}&deg;F</span>
       </span>
     </div>
   ))}
+  {/* The whole lab as one circle, at body temperature. It fades in as the
+      individual faces slide onto the same spot and fade out, so they read as
+      collapsing into it. Same three-part structure as an animal marker: the
+      circle grows on hover without dragging the caption or the z's. */}
+  {group && (
+  <div
+    class="thermo-group"
+    style={`--bottom-internal: ${pct(group.fraction)}; --lane: 0; --dot-color: ${group.color}`}
+  >
+    <span class="thermo-stem" aria-hidden="true"></span>
+    <span class="thermo-group-face">
+      <img
+        src={group.src}
+        alt=""
+        loading="lazy"
+        style={`object-position: ${group.position}; transform: scale(${group.zoom})`}
+      />
+    </span>
+    <span class="thermo-zzz" aria-hidden="true">
+      <span>z</span><span>z</span><span>z</span>
+    </span>
+    <span class="thermo-caption">
+      <strong>{group.label}</strong>
+      <span class="thermo-temp">all of us at {group.temp}&deg;F</span>
+    </span>
+  </div>
+  )}
 </div>
