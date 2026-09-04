@@ -376,9 +376,11 @@ h2.outside-heading {
    only here, not on the team cards above. */
 
 h2.outside-heading { margin: 0 0 1.75rem; }
+.thermogram.is-open { grid-template-rows: 0fr auto auto 1fr; }
+
 .thermo-question {
   /* no font-family: inheriting the body serif is the point */
-  grid-row: 1;
+  grid-row: 2;
   margin: 0;
   text-align: center;
   /* evens the lines out instead of letting the last word wrap on its own */
@@ -391,7 +393,7 @@ h2.outside-heading { margin: 0 0 1.75rem; }
 /* Ambient / Internal, directly under the question and the same size in both
    states -- the panel no longer resizes anything when it opens. */
 .thermo-switch {
-  grid-row: 2;
+  grid-row: 3;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -438,7 +440,7 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   color: var(--ink);
 }
 .thermo-views {
-  grid-row: 3;
+  grid-row: 4;
   display: grid;
   min-height: 0;
   /* clipped so the chart is hidden below the row while closed and during the
@@ -506,13 +508,17 @@ h2.outside-heading { margin: 0 0 1.75rem; }
    the other. */
 .thermogram {
   min-width: 0;
-  /* Three fixed rows -- question, switch, chart -- and nothing about them
-     moves. The head sits at the top from the start and stays there; opening
-     only slides the chart up into the third row from below. The panel used to
-     animate its own grid-template-rows to centre the head while closed, which
-     made the empty box look oversized and shifted everything on the way open. */
+  /* Four rows: an empty spacer, the question, the switch, the chart.
+       closed  1fr auto auto 1fr   -- free space splits evenly above and below
+                                      the head, so it sits centred
+       open    0fr auto auto 1fr   -- the spacer collapses and the head rises
+     Only that first track animates. The chart's row stays 1fr throughout, so
+     the view inside it keeps a height to translate by and can slide up from
+     below rather than being stretched into place. The panel's own height never
+     changes either way -- it is a grid item matching the carousel. */
   display: grid;
-  grid-template-rows: auto auto 1fr;
+  grid-template-rows: 1fr auto auto 1fr;
+  transition: grid-template-rows 0.55s cubic-bezier(0.22, 0.61, 0.36, 1);
   padding: 1.25rem;
   border-radius: 10px;
   background: linear-gradient(165deg, #0d1544, #05082b 62%);
@@ -589,8 +595,7 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   bottom: var(--bottom-ambient);
   --lane: var(--lane-ambient);
   transition: bottom 0.7s cubic-bezier(0.4, 0, 0.2, 1),
-              left 0.7s cubic-bezier(0.4, 0, 0.2, 1),
-              opacity 0.45s ease;
+              left 0.7s cubic-bezier(0.4, 0, 0.2, 1);
   left: calc(
     var(--thermo-left) + var(--thermo-labels) + 8px + var(--thermo-gap)
     + var(--lane) * var(--thermo-lane)
@@ -610,9 +615,16 @@ h2.outside-heading { margin: 0 0 1.75rem; }
 .thermogram[data-active="internal"] .thermo-dot {
   bottom: var(--bottom-internal);
   --lane: 0;
-  opacity: 0;
   pointer-events: none;
 }
+/* Fade the parts, never the dot itself. An element with opacity below 1 becomes
+   its own stacking context, so fading .thermo-dot confined its stem's z-index 0
+   to that one dot and left cross-dot paint order to DOM order alone: one
+   person's stem drew over another's face for the length of the fade, then
+   snapped behind the instant opacity hit 1 and the contexts dissolved. This is
+   the same trap the margin-bottom note above avoids for transforms. */
+.thermogram[data-active="internal"] .thermo-face,
+.thermogram[data-active="internal"] .thermo-stem { opacity: 0; }
 /* Both scales sit on the axis at once and cross-fade. */
 .thermo-ticks {
   position: absolute;
@@ -709,10 +721,14 @@ h2.outside-heading { margin: 0 0 1.75rem; }
      ambient (this rule) lets the face arrive first and then extends the stem
      out to the bar, while collapsing inward (the rule below) pulls it in at
      once. */
-  transition: width 0.45s ease 0.32s;
+  transition: width 0.4s ease 0.7s, opacity 0.4s ease;
 }
+/* Collapsing inward, the stem shrinks on exactly the same curve and duration
+   as its face's `left`, so the two stay joined the whole way. Returning, the
+   0.7s delay above holds it until every face has finished sliding -- then all
+   the stems extend out to the bar together. */
 .thermogram[data-active="internal"] .thermo-stem {
-  transition: width 0.4s ease 0s;
+  transition: width 0.7s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease;
 }
 /* Sleep z's drifting off a face's upper-right on hover, in that person's own
    place on the gradient. Sits above the caption chip (z-index 2) rather than
@@ -864,7 +880,7 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   overflow: hidden;
   background: var(--bg-alt);
   box-shadow: 0 0 0 3px var(--dot-color), 0 2px 10px rgba(5, 8, 43, 0.15);
-  transition: transform 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.45s ease;
 }
 .thermo-face img,
 .thermo-initials {
@@ -945,6 +961,8 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   .thermo-group,
   .thermo-stem,
   .thermo-view { transition: none; }
+  /* outspecifies .thermo-stem above, so it needs saying separately */
+  .thermogram[data-active="internal"] .thermo-stem { transition: none; }
   .thermo-group { transform: none; }
   /* the z's are motion and nothing but; without it they would stack up
      unmoving in one spot, so drop them rather than freeze them */
