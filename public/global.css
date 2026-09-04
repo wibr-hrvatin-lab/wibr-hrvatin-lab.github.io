@@ -152,25 +152,8 @@ h1, h2, h3,
 .site-header.overlay nav a:hover,
 .site-header.overlay nav a[aria-current="page"] {
   color: var(--gold-400);
+  border-bottom-color: var(--gold-400);
 }
-/* The underline on the homepage header is the thermal gradient rather than a
-   flat colour, which a border cannot do -- hence the pseudo-element. It sits
-   exactly where the transparent border-bottom does, so nothing shifts, and it
-   only exists on .overlay: the inner-page header keeps its blue border. */
-.site-header.overlay nav a::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -2px;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--gradient-thermal);
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-.site-header.overlay nav a:hover::after,
-.site-header.overlay nav a[aria-current="page"]::after { opacity: 1; }
 
 /* Homepage hero */
 .hero-landing {
@@ -447,11 +430,16 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   box-shadow: 0 0 28px 6px rgba(255, 183, 3, 0.45);
   transform: translateY(-2px);
 }
-/* The selected button keeps its white fill on hover; gold-on-white would not
-   be readable. It still takes the border and the glow. */
+/* The selected button does not respond to hover at all -- there is nothing to
+   select, so offering the affordance is a lie. Every hover declaration above
+   has to be undone explicitly, not just the colours. */
 .thermo-switch-btn[aria-pressed="true"]:hover {
   background: #fff;
+  border-color: #fff;
   color: var(--ink);
+  box-shadow: 0 0 0 rgba(255, 183, 3, 0);
+  transform: none;
+  cursor: default;
 }
 .thermo-switch-btn[aria-pressed="true"] {
   background: #fff;
