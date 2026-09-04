@@ -964,10 +964,16 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   width: var(--thermo-animal);
   height: var(--thermo-animal);
   margin-bottom: calc(var(--thermo-animal) / -2);
-  /* above .thermo-axis (2), not below it like the faces are: these never
-     overlap the bar themselves, but their hover captions are centred over a
-     circle only 46px from it and are wide enough to reach it. */
-  z-index: 3;
+  /* NO z-index, deliberately -- .thermo-dot has none either, and for the same
+     reason. A z-index here makes the marker a stacking context, which confines
+     its stem's z-index: 0 to that one marker and leaves cross-marker paint
+     order to DOM order alone. That is exactly what drew the mouse's leader line
+     across the hamster's face: the two body temperatures are ~2 F apart, the
+     mouse is in the outer lane, and it sorts last. With this at auto the stems
+     all sit in one layer beneath every face.
+     The hover caption still clears the bar without it: .thermo-caption's own
+     z-index of 2 now competes globally, ties with .thermo-axis, and wins on
+     being later in the document. */
   pointer-events: none;
   transition: bottom 0.7s cubic-bezier(0.4, 0, 0.2, 1),
               left 0.7s cubic-bezier(0.4, 0, 0.2, 1);
@@ -1001,12 +1007,14 @@ h2.outside-heading { margin: 0 0 1.75rem; }
    in which they expand. */
 .thermogram[data-active="internal"] .thermo-animal .thermo-stem {
   opacity: 1;
-  /* Stops at the bar's edge, not 8px into it, for the same reason .thermo-herd's
-     does -- .thermo-animal carries a z-index, so it is a stacking context and
-     an overshoot would be drawn over the bar instead of under it. One lane step
-     further for every lane out from the bar. */
+  /* Overshoots the bar by 8px -- its own width -- and is covered by it, which
+     is what every stem but .thermo-herd's and .thermo-group's does. Stopping
+     exactly at the edge kept reading as a hairline gap wherever the lane
+     arithmetic rounded. Safe again now that .thermo-animal carries no z-index
+     of its own; while it did, the overshoot was drawn OVER the bar instead.
+     One lane step further out for every lane out from the bar. */
   width: calc(
-    var(--thermo-labels)
+    var(--thermo-labels) + 8px
     + var(--lane) * (var(--thermo-animal) + var(--thermo-animal-gap))
   );
   transition: width 0.4s ease 0.7s, opacity 0.25s ease 0.7s;
@@ -1017,6 +1025,8 @@ h2.outside-heading { margin: 0 0 1.75rem; }
 .thermo-animal-face {
   position: absolute;
   inset: 0;
+  /* 1, like .thermo-face: above every stem at 0, below a hovered circle at 6 */
+  z-index: 1;
   border-radius: 50%;
   overflow: hidden;
   background: var(--bg);
@@ -1043,26 +1053,27 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   width: 88%;
   height: 88%;
 }
-/* the marker itself lifts, not the circle: .thermo-animal is the element with
-   the stacking context, so raising it is what puts a growing circle over its
-   neighbour rather than under it */
-.thermo-animal:hover { z-index: 4; }
+/* Only the circle lifts, never the marker -- see the z-index note on
+   .thermo-animal. Its 6 below already beats a neighbour's face at 1, so there
+   is nothing for a marker-level z-index to add, and adding one would put the
+   stem back in front of the faces it crosses for as long as the hover lasted. */
 /* z-index 6 for the same reason .thermo-face has it: it has to beat the z's at
    3, or they are drawn over the circle instead of rising from behind it. */
 .thermo-animal:hover .thermo-animal-face {
   z-index: 6;
   transform: scale(1.12);
 }
-/* The art is greyscaled because every team photo on this site is black and
-   white -- so colour in this panel means temperature and nothing else. The
-   source PNGs are in colour; if that ever changes, change it here, not by
-   re-cutting them. */
+/* Full colour, on purpose. This used to carry filter: grayscale(1) to sit with
+   the team headshots, which are black and white -- but the drawings lose most of
+   what makes them legible at 30px when they are grey on grey, and the lab-lunch
+   photo in the group circle is already in colour, so the panel was never
+   single-toned anyway. If it ever needs to go back, it is one line here rather
+   than a re-cut of the PNGs. */
 .thermo-art {
   display: block;
   /* contain, not cover: these are drawn characters on transparency, and cropping
      one to fill a circle cuts its ears off */
   object-fit: contain;
-  filter: grayscale(1);
 }
 .thermo-animal .thermo-caption { bottom: calc(100% + 8px); }
 .thermo-animal:hover .thermo-caption { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -1107,7 +1118,10 @@ h2.outside-heading { margin: 0 0 1.75rem; }
    what the inline delays are spread across. */
 .thermo-animal[data-mode="torpor"]:hover .thermo-flakes span {
   animation-name: thermo-frost;
-  animation-duration: 2.2s;
+  /* 1.7s, down from 2.2. Keep equal to FLAKE_CYCLE in ThermoPlot -- the inline
+     per-flake delays are spread across exactly this long, so if the two drift
+     apart the ring stops being evenly staggered. */
+  animation-duration: 1.7s;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
@@ -1115,9 +1129,12 @@ h2.outside-heading { margin: 0 0 1.75rem; }
    between each PAIR of keyframes, and transform is only declared at the ends,
    so anything eased would cover most of the path in the first fraction of the
    time and then crawl. */
+/* Fading in by 9% rather than 18%: at 2.2s the first flake did not reach full
+   opacity until 0.4s after the pointer landed, and the last one not for 2.4s,
+   which felt like the frost had to warm up. Now it is 0.15s and 1.7s. */
 @keyframes thermo-frost {
   0%   { opacity: 0; transform: translate(0, 0) scale(0.4) rotate(0deg); }
-  18%  { opacity: 1; }
+  9%   { opacity: 1; }
   72%  { opacity: 1; }
   100% { opacity: 0; transform: translate(var(--fx), var(--fy)) scale(1) rotate(150deg); }
 }

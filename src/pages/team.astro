@@ -113,11 +113,12 @@ const ANIMAL_STATES = [
   { species: 'hamster', name: 'Hamsters', mode: 'sleep',  lo: 34, hi: 35 },
   { species: 'hamster', name: 'Hamsters', mode: 'torpor', lo: 4,  hi: 4 },
 ];
-// A range collapses to one figure when both ends round the same way, so
-// 30 C reads "86 F" rather than "86-86 F".
-const tempLabel = ({ lo, hi }) => {
-  const a = Math.round(cToF(lo));
-  const b = Math.round(cToF(hi));
+// Formats a range already in F, so the animals (stored in C) and the people
+// (quoted in F) can share it. A range collapses to one figure when both ends
+// round the same way, so 30 C reads "86 F" rather than "86-86 F".
+const fRange = (lo, hi) => {
+  const a = Math.round(lo);
+  const b = Math.round(hi);
   return a === b ? `${a}\u00b0F` : `${a}\u2013${b}\u00b0F`;
 };
 
@@ -127,9 +128,15 @@ const tempLabel = ({ lo, hi }) => {
 //               the axis and dodge into lanes to avoid overlapping.
 //   Internal -- core body temperature, which is the same for everyone, so they
 //               land on one line and are deliberately allowed to overlap.
-// 98 F rather than the familiar 98.6: that figure is Wunderlich's from 1868 and
-// runs about a degree high. Modern measured means sit near 97.5-97.9 F.
-const INTERNAL_TEMP_F = 98;
+// 96-97 F, and a range rather than a single figure. Not the familiar 98.6:
+// that is Wunderlich's from 1868 and runs about a degree high, and modern
+// measured DAYTIME means sit near 97.5-97.9 F. This panel is about sleeping,
+// though, and core temperature falls through the night to a circadian nadir
+// roughly a degree below the daytime mean -- which lands squarely here.
+// The axis position is the midpoint; the caption gives both ends.
+const INTERNAL_TEMP_LO = 96;
+const INTERNAL_TEMP_HI = 97;
+const INTERNAL_TEMP_F = (INTERNAL_TEMP_LO + INTERNAL_TEMP_HI) / 2;
 
 // Distances are px measured against the axis's own length. The axis is fluid
 // (it fills the panel, so the bar ends level with the carousel), so this is
@@ -263,7 +270,7 @@ const animalStates = ANIMAL_STATES
       name: st.name,
       mode: st.mode,
       art: ANIMAL_ART[st.species],
-      label: `${st.mode === 'torpor' ? 'torpor at' : 'sleeps at'} ${tempLabel(st)}`,
+      label: `${st.mode === 'torpor' ? 'torpor at' : 'sleeps at'} ${fRange(cToF(st.lo), cToF(st.hi))}`,
       fraction,
       lane,
       color: sampleThermal(fraction),
@@ -312,7 +319,7 @@ const group = groupSource
       fraction: internal.dots.length ? internal.dots[0].fraction : 0.5,
       color: internal.dots.length ? internal.dots[0].color : sampleThermal(0.5),
       label: 'The whole lab',
-      temp: INTERNAL_TEMP_F,
+      temp: fRange(INTERNAL_TEMP_LO, INTERNAL_TEMP_HI),
     }
   : undefined;
 

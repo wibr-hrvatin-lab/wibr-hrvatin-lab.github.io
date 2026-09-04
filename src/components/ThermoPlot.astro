@@ -36,7 +36,7 @@ interface Props {
   roomTempF: number;
   /* the single circle everyone collapses into on the internal panel; absent if
      there are no social photos to draw it from */
-  group?: { src: string; position: string; zoom: number; fraction: number; color: string; label: string; temp: number };
+  group?: { src: string; position: string; zoom: number; fraction: number; color: string; label: string; temp: string };
 }
 
 const {
@@ -69,7 +69,7 @@ const TRIANGLE = [
    however big the marker is. */
 const FLAKE_COUNT = 12;
 const FLAKE_RADIUS = 34;   // px
-const FLAKE_CYCLE = 2.2;   // s -- keep equal to animation-duration in global.css
+const FLAKE_CYCLE = 1.7;   // s -- keep equal to animation-duration in global.css
 /* Alternating large and small rather than a ramp, so no run of neighbours is
    all one size. rem, so they track the page's type scale. */
 const FLAKE_SIZES = [1, 0.6, 0.85, 0.5, 0.95, 0.68, 0.55, 0.9, 0.62, 0.8, 0.52, 0.88];
@@ -230,7 +230,7 @@ const FLAKES = Array.from({ length: FLAKE_COUNT }, (_, i) => {
     </span>
     <span class="thermo-caption">
       <strong>{group.label}</strong>
-      <span class="thermo-temp">sleep at {group.temp}&deg;F</span>
+      <span class="thermo-temp">sleep at {group.temp}</span>
     </span>
   </div>
   )}
