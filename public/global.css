@@ -571,13 +571,19 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   ));
   position: relative;
   flex: 1;
-  min-height: var(--thermo-axis-len);
+  /* The floor only applies once the panel is open. Closed, the chart has no
+     height of its own at all, which is belt and braces on top of the
+     minmax(0, ...) tracks: whatever a browser does when resolving fr tracks
+     against content, there is now no content here for the closed box to be
+     sized off. Everything inside the plot is absolutely positioned, so this
+     min-height is its only intrinsic height. */
   width: calc(
     var(--thermo-left) + var(--thermo-labels) + 8px + var(--thermo-gap)
     + (var(--thermo-lanes) - 1) * var(--thermo-lane) + var(--thermo-size)
   );
   margin: 0 auto;
 }
+.thermogram.is-open .thermo-plot { min-height: var(--thermo-axis-len); }
 /* Above the stems (z-index 0) and faces (1) so a stem can overshoot into the
    bar and be covered by it -- see .thermo-stem. Safe because with one-sided
    lanes no face ever overlaps the bar horizontally. */
@@ -1015,7 +1021,7 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   /* Stacked, there is no carousel to match, and minmax(0, 1fr) means the box
      will not size itself off the chart either -- so it needs an explicit
      height. 460px leaves 343px for the axis, just over its 340px floor here. */
-  .thermo-plot { min-height: 340px; }
+  .thermogram.is-open .thermo-plot { min-height: 340px; }
   .thermogram { padding: 1.25rem 1rem; min-height: 460px; }
 }
 
