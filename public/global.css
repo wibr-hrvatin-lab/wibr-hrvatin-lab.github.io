@@ -263,6 +263,18 @@ h2.outside-heading {
 }
 
 /* Research page — overview up top, then alternating text/image rows */
+/* The topic headings keep their thermal rule. This used to be one rule shared
+   with every section.block h2, and removing it from the headings took these
+   with it; they are on their own selector now so the two cannot drift. */
+.topic-text h3::before {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--gradient-thermal);
+  margin-bottom: 0.75rem;
+}
 .research-overview {
   padding-top: 1rem;
 }
@@ -376,7 +388,7 @@ h2.outside-heading {
    only here, not on the team cards above. */
 
 h2.outside-heading { margin: 0 0 1.75rem; }
-.thermogram.is-open { grid-template-rows: 0fr auto auto 1fr; }
+.thermogram.is-open { grid-template-rows: 0fr auto auto minmax(0, 1fr); }
 
 .thermo-question {
   /* no font-family: inheriting the body serif is the point */
@@ -516,12 +528,19 @@ h2.outside-heading { margin: 0 0 1.75rem; }
        closed  1fr auto auto 1fr   -- free space splits evenly above and below
                                       the head, so it sits centred
        open    0fr auto auto 1fr   -- the spacer collapses and the head rises
-     Only that first track animates. The chart's row stays 1fr throughout, so
-     the view inside it keeps a height to translate by and can slide up from
-     below rather than being stretched into place. The panel's own height never
-     changes either way -- it is a grid item matching the carousel. */
+     Only that first track animates. The chart's row stays flexible throughout,
+     so the view inside it keeps a height to translate by and can slide up from
+     below rather than being stretched into place.
+     minmax(0, 1fr) rather than a bare 1fr, and this is load-bearing. With an
+     indefinite height, grid sizes every flexible track to the LARGEST of
+     (base size / flex factor) across all of them. The chart row's base size is
+     the plot's 230px min-height, so a bare 1fr gave the empty spacer 230px too
+     -- a 577px box that overran the carousel and left white space under the
+     photo, then snapped down to 397px on opening because the spacer drops to
+     0fr. minmax(0, ...) pins the base size to 0, so the box's own minimum is
+     just the head and the carousel drives the height in both states. */
   display: grid;
-  grid-template-rows: 1fr auto auto 1fr;
+  grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr);
   transition: grid-template-rows 0.55s cubic-bezier(0.22, 0.61, 0.36, 1);
   padding: 1.25rem;
   border-radius: 10px;
@@ -993,10 +1012,11 @@ h2.outside-heading { margin: 0 0 1.75rem; }
 @media (max-width: 1140px) {
   .social-layout { grid-template-columns: 1fr; gap: 2rem; }
   .social-layout .carousel { margin: 0 auto; }
-  /* stacked, nothing is driving the row height any more, so give the axis a
-     comfortable length of its own rather than sitting at the floor */
+  /* Stacked, there is no carousel to match, and minmax(0, 1fr) means the box
+     will not size itself off the chart either -- so it needs an explicit
+     height. 460px leaves 343px for the axis, just over its 340px floor here. */
   .thermo-plot { min-height: 340px; }
-  .thermogram { padding: 1.25rem 1rem; }
+  .thermogram { padding: 1.25rem 1rem; min-height: 460px; }
 }
 
 /* Social — rotating photo carousel on the team page */
