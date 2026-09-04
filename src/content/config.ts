@@ -20,6 +20,15 @@ const team = defineCollection({
     // thermostat to at night, in degrees F. Optional — anyone without one is
     // simply left off the thermogram on the team page.
     sleepTemp: z.number().optional(),
+    // Overrides the "sleeps at N F" caption for anyone whose number needs a
+    // different sentence -- the PI's is the temperature he grew up sleeping at,
+    // not his current thermostat. The temperature still has to be in sleepTemp,
+    // because that is what positions the face on the axis.
+    sleepNote: z.string().optional(),
+    // Which photo the thermogram face uses. It defaults to the candid photo2,
+    // as the beeswarm has always done, so this only needs setting for someone
+    // whose headshot is the better one at 46px.
+    sleepFace: z.enum(['photo', 'photo2']).optional(),
   }),
 });
 

@@ -540,7 +540,7 @@ h2.outside-heading { margin: 0 0 1.75rem; }
 /* Even columns, down from 1.6/1 and then 1.25/1. The chart's width is set by
    the densest 2 F of the distribution, so every added sleeper in that cluster
    takes width from the carousel: ten sleepers need five lanes, and five lanes
-   is 426px. Squeezing both into the 1080px page is what made them cramped --
+   is 432px. Squeezing both into the 1080px page is what made them cramped --
    .outside-block widens the measure to 1280px, which puts the carousel at
    ~596px and the axis at ~317px.
    The face circles deliberately stay 46px. Growing them to 52px tips the swarm
@@ -597,19 +597,27 @@ h2.outside-heading { margin: 0 0 1.75rem; }
      what the original 40px/46px pairing did. Was 54px; the tenth sleeper needed
      the 8px back. */
   --thermo-lane: 52px;
-  --thermo-labels: 40px;     /* room for the tick labels left of the bar */
+  /* Room for the tick labels left of the bar. 46, up from 40: the internal
+     axis now runs past 100 F, and a three-digit label is wider than the
+     two-digit ones this was sized for. */
+  --thermo-labels: 46px;
   --thermo-gap: 12px;        /* bar edge to the first lane's faces */
   --thermo-animal: 34px;     /* model-system circles, left of the bar */
-  --thermo-animal-gap: 5px;  /* between them */
-  /* The block left of the tick labels the model systems occupy. --thermo-species
-     is the count, from the markup, so a fourth one widens this on its own.
-     Back up to 34px now that the section has its own wider measure -- they were
-     cut to 30px when three of them had to fit the 1080px page. */
-  /* max() because the markup passes a species count of 0 when the markers are
-     not drawn at all, which would otherwise leave a negative gutter */
-  --thermo-left: max(0px, calc(
-    var(--thermo-species) * var(--thermo-animal)
-    + (var(--thermo-species) - 1) * var(--thermo-animal-gap)
+  --thermo-animal-gap: 5px;  /* between their lanes */
+  --thermo-herd: 48px;       /* the three of them collapsed into one circle */
+  /* The block left of the tick labels the model systems occupy. Driven by the
+     internal panel's LANE COUNT, not the species count: on ambient the animals
+     are one circle, and on internal they are a little beeswarm of their own
+     whose depth is what needs room. Three lanes as the temperatures stand,
+     which is the same 112px the three side-by-side species used to take -- so
+     the plot's total width did not move when they were rearranged.
+     max() against --thermo-herd because the collapsed circle is wider than a
+     single lane, and against 0px because the markup passes a lane count of 0
+     when the markers are not drawn at all, which would leave a negative
+     gutter. */
+  --thermo-left: max(0px, var(--thermo-herd), calc(
+    var(--thermo-animal-lanes) * var(--thermo-animal)
+    + (var(--thermo-animal-lanes) - 1) * var(--thermo-animal-gap)
   ));
   position: relative;
   flex: 1;
@@ -713,13 +721,6 @@ h2.outside-heading { margin: 0 0 1.75rem; }
 .thermo-ticks[data-set="internal"] { opacity: 0; }
 .thermogram[data-active="internal"] .thermo-ticks[data-set="ambient"] { opacity: 0; }
 .thermogram[data-active="internal"] .thermo-ticks[data-set="internal"] { opacity: 1; }
-/* 22 C is nowhere near body temperature, so the model systems leave rather
-   than being dragged to a position that would be a lie. */
-.thermo-animals { transition: opacity 0.45s ease; }
-.thermogram[data-active="internal"] .thermo-animals {
-  opacity: 0;
-  pointer-events: none;
-}
 
 /* The whole lab as one circle, at body temperature. Bigger than a face because
    it stands for all of them, and it arrives slightly after the faces start
@@ -852,6 +853,7 @@ h2.outside-heading { margin: 0 0 1.75rem; }
    the delays were written. That is what kept them looking stacked. */
 .thermo-dot:hover .thermo-zzz span,
 .thermo-animal:hover .thermo-zzz span,
+.thermo-herd:hover .thermo-zzz span,
 .thermo-group:hover .thermo-zzz span {
   animation-name: thermo-snooze;
   animation-duration: 2.4s;
@@ -869,40 +871,145 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   78%  { opacity: 1; }
   100% { opacity: 0; transform: translate(28px, -44px) rotate(12deg); }
 }
-/* Model systems: two ringed circles filling the block left of the tick
-   labels, right-aligned so they sit as close to the labels as they can. One
-   stem serves both -- it starts at the pair's right edge, so the outer circle
-   reads as connected through the inner one rather than needing its own line. */
-.thermo-animals {
+/* Model systems. The mirror of the people: one circle on ambient, where all
+   three species are housed at the same 22 C and there is only one number to
+   show, expanding into a marker per state on internal, where each species has
+   both a body temperature and a torpid one. Everything lives in the block
+   outboard of the tick labels, so no animal marker ever collides with the human
+   swarm on the far side of the bar.
+
+   Tardigrades appear only in the collapsed circle. They have no core body
+   temperature, so there is no honest place to put them on the internal axis --
+   see ANIMAL_STATES in src/pages/team.astro. */
+
+/* --- collapsed: all three species, ambient only ------------------------- */
+/* Right-aligned against the gutter's inner edge, so its stem is the short one
+   and the expanded markers grow leftwards out from under it. */
+.thermo-herd {
   position: absolute;
-  left: 0;
-  width: var(--thermo-left);
-  height: var(--thermo-animal);
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: var(--thermo-animal-gap);
-  /* same trick as .thermo-dot: a margin, not translateY, so nothing here
-     becomes its own stacking context and the z-indexes stay comparable */
-  margin-bottom: calc(var(--thermo-animal) / -2);
+  left: calc(var(--thermo-left) - var(--thermo-herd));
+  bottom: var(--bottom-ambient);
+  width: var(--thermo-herd);
+  height: var(--thermo-herd);
+  /* a margin, not translateY, for the same reason .thermo-dot uses one: a
+     transform would make this its own stacking context and cut its stem's
+     z-index off from the rest of the plot */
+  margin-bottom: calc(var(--thermo-herd) / -2);
+  z-index: 3;
+  transition: opacity 0.5s ease 0.15s,
+              transform 0.5s cubic-bezier(0.34, 1.3, 0.64, 1) 0.15s;
 }
-/* crosses the label gutter -- at 71.6 F there is no tick in the way -- and
-   overshoots into the bar, which covers it at z-index 2 */
-.thermo-animals .thermo-stem {
+/* Leaves on the internal panel, where the markers below have taken over. Same
+   delayed shrink-and-fade as .thermo-group's arrival, so the two exchanges read
+   as the same gesture run in opposite directions. */
+.thermogram[data-active="internal"] .thermo-herd {
+  opacity: 0;
+  transform: scale(0.55);
+  pointer-events: none;
+}
+/* Crosses the label gutter -- at 71.6 F there is no tick in the way -- and
+   stops at the bar's edge rather than overshooting into it. Same reason
+   .thermo-group's stem does: this element has a z-index of its own, so it is a
+   stacking context and its stem would paint ABOVE the bar however low the
+   stem's own z-index is. The bar's 1px ring covers the join. */
+.thermo-herd .thermo-stem {
   right: auto;
   left: 100%;
-  width: calc(var(--thermo-labels) + 8px);
+  width: var(--thermo-labels);
 }
+.thermo-herd-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  /* the triangle's corners would otherwise poke out of the circle */
+  overflow: hidden;
+  background: var(--bg);
+  box-shadow: 0 0 0 3px var(--dot-color), 0 2px 10px rgba(5, 8, 43, 0.15);
+  transition: transform 0.2s ease;
+}
+/* One up top, two below -- see TRIANGLE in components/ThermoPlot.astro. Each is
+   centred on its own point, so the arrangement holds at any circle size. */
+.thermo-herd-face .thermo-art {
+  position: absolute;
+  left: var(--tri-x);
+  top: var(--tri-y);
+  width: 48%;
+  height: 48%;
+  transform: translate(-50%, -50%);
+}
+.thermo-herd:hover .thermo-herd-face {
+  z-index: 6;
+  transform: scale(1.12);
+}
+.thermo-herd:hover .thermo-caption {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* --- expanded: one marker per species per state, internal only ---------- */
+/* Lane 0 is the lane NEAREST the bar and the gutter fills from its right edge
+   inwards, which is the people's lanes mirrored -- theirs count outwards from
+   the bar on the other side. Collapsed, every marker sits in lane 0 at the herd
+   circle's own height, so they converge under it and fade rather than sliding
+   off somewhere of their own. */
 .thermo-animal {
-  position: relative;
-  flex: none;
+  position: absolute;
+  --lane: 0;
+  left: calc(
+    var(--thermo-left)
+    - (var(--lane) + 1) * var(--thermo-animal)
+    - var(--lane) * var(--thermo-animal-gap)
+  );
+  bottom: var(--bottom-ambient);
   width: var(--thermo-animal);
   height: var(--thermo-animal);
+  margin-bottom: calc(var(--thermo-animal) / -2);
   /* above .thermo-axis (2), not below it like the faces are: these never
      overlap the bar themselves, but their hover captions are centred over a
-     circle only ~57px from it and are wide enough to reach it. The stem stays
-     at 0 so the bar still covers its overshoot. */
+     circle only 46px from it and are wide enough to reach it. */
   z-index: 3;
+  pointer-events: none;
+  transition: bottom 0.7s cubic-bezier(0.4, 0, 0.2, 1),
+              left 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.thermogram[data-active="internal"] .thermo-animal {
+  bottom: var(--bottom-internal);
+  --lane: var(--lane-internal);
+  pointer-events: auto;
+}
+/* Fade the parts, never the marker itself -- the same trap .thermo-dot documents
+   at length: opacity below 1 makes an element its own stacking context, which
+   would cut each marker's stem off from the cross-marker paint order. */
+.thermo-animal .thermo-animal-face { opacity: 0; }
+.thermogram[data-active="internal"] .thermo-animal .thermo-animal-face { opacity: 1; }
+/* Width 0, not just transparent, for the reason .thermo-dot's stem is: at its
+   natural lane-0 length it is still a stub, and a stub fading in under the herd
+   circle looks like a mistake. Nothing, then it grows. */
+.thermo-animal .thermo-stem {
+  right: auto;
+  left: 100%;
+  opacity: 0;
+  width: 0;
+  /* Collapsing inward, the stem shrinks on the same curve and duration as the
+     marker's `left`, so the two stay joined as they travel. */
+  transition: width 0.7s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease;
+}
+/* Delayed by the 0.7s the markers take to slide, so on the way out there is no
+   stem at all until every marker has landed -- then they fade in and extend to
+   the bar together. Note this is the OPPOSITE way round from the people's
+   stems: their delay is on the return to ambient, because that is the direction
+   in which they expand. */
+.thermogram[data-active="internal"] .thermo-animal .thermo-stem {
+  opacity: 1;
+  /* Stops at the bar's edge, not 8px into it, for the same reason .thermo-herd's
+     does -- .thermo-animal carries a z-index, so it is a stacking context and
+     an overshoot would be drawn over the bar instead of under it. One lane step
+     further for every lane out from the bar. */
+  width: calc(
+    var(--thermo-labels)
+    + var(--lane) * (var(--thermo-animal) + var(--thermo-animal-gap))
+  );
+  transition: width 0.4s ease 0.7s, opacity 0.25s ease 0.7s;
 }
 /* Only the circle grows on hover, which is why it is a separate element from
    .thermo-animal -- scaling the whole marker would drag the caption and the
@@ -911,12 +1018,18 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  overflow: hidden;
   background: var(--bg);
   box-shadow: 0 0 0 3px var(--dot-color), 0 2px 10px rgba(5, 8, 43, 0.15);
-  transition: transform 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.45s ease;
+}
+/* Inset rather than sized: with all four offsets set and width/height left to
+   resolve from them, the art is centred in the circle by construction. That is
+   also why .thermo-art below sets no width or height of its own -- each context
+   gives it a box and they disagreed when the generic rule tried to. */
+.thermo-animal-face .thermo-art {
+  position: absolute;
+  inset: 2px;
 }
 /* the marker itself lifts, not the circle: .thermo-animal is the element with
    the stacking context, so raising it is what puts a growing circle over its
@@ -928,30 +1041,78 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   z-index: 6;
   transform: scale(1.12);
 }
-.thermo-animal-glyph {
-  font-size: 1rem;
-  line-height: 1;
-  /* emoji ink sits high in its line box, so flex centring leaves it looking
-     a couple of px above centre in the circle */
-  transform: translateY(1.5px);
-  /* emoji are multicolour glyphs, so `color` does nothing to them -- desaturating
-     is the only way to get them to sit with the black-and-white photos */
-  filter: grayscale(1);
-}
-/* The drawn tardigrade needs neither: an SVG is centred by its own viewBox, and
-   it is already drawn in greys. 24px of the 30px circle -- the legs stop
-   reading as legs much below that. */
-.thermo-animal-glyph.is-art {
-  transform: none;
-  filter: none;
-}
-.thermo-animal-glyph svg {
+/* The art is greyscaled because every team photo on this site is black and
+   white -- so colour in this panel means temperature and nothing else. The
+   source PNGs are in colour; if that ever changes, change it here, not by
+   re-cutting them. */
+.thermo-art {
   display: block;
-  width: 24px;
-  height: 24px;
+  /* contain, not cover: these are drawn characters on transparency, and cropping
+     one to fill a circle cuts its ears off */
+  object-fit: contain;
+  filter: grayscale(1);
 }
 .thermo-animal .thermo-caption { bottom: calc(100% + 8px); }
 .thermo-animal:hover .thermo-caption { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Snowflakes off a torpor marker, where a sleeping one gets z's. They radiate
+   in all six directions rather than drifting up and to the right: the animal is
+   not asleep, it is cold, and the difference should be visible before you read
+   the caption. Directions come from FLAKES in components/ThermoPlot.astro. */
+.thermo-flakes {
+  position: absolute;
+  inset: 0;
+  /* same layer as .thermo-zzz, and above the caption chip for the same reason:
+     the chip is centred over the marker, so a flake behind it would vanish */
+  z-index: 3;
+  pointer-events: none;
+}
+.thermo-flakes span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: -0.4em 0 0 -0.4em;
+  font-size: 0.8rem;
+  line-height: 1;
+  /* A pale ice tint, NOT --dot-color the way the z's are. The coldest marker is
+     the whole reason these exist, and its own colour is the near-navy bottom of
+     the ramp -- on this navy box its flakes would have been invisible on the
+     one marker that needed them. The ring already carries the exact
+     temperature; the flakes only have to say "cold".
+     The z's get away with --dot-color because font-weight: 700 carries them;
+     a snowflake glyph has no weight to lean on. */
+  color: #dbeeff;
+  opacity: 0;
+}
+/* Longhands, not the `animation` shorthand -- the shorthand resets every
+   sub-property it omits, which is what silently threw away the z's delays for
+   so long. Leaving animation-delay out of this rule entirely is what lets the
+   per-flake delays below survive it. */
+.thermo-animal[data-mode="torpor"]:hover .thermo-flakes span {
+  animation-name: thermo-frost;
+  animation-duration: 2.2s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+/* Spread evenly around the cycle rather than in nth-child(2n)/(3n) groups: with
+   six flakes those two selectors overlap on the sixth, so it took whichever
+   came last instead of a delay of its own. */
+.thermo-flakes span:nth-child(1) { animation-delay: 0s; }
+.thermo-flakes span:nth-child(2) { animation-delay: 0.37s; }
+.thermo-flakes span:nth-child(3) { animation-delay: 0.73s; }
+.thermo-flakes span:nth-child(4) { animation-delay: 1.1s; }
+.thermo-flakes span:nth-child(5) { animation-delay: 1.47s; }
+.thermo-flakes span:nth-child(6) { animation-delay: 1.83s; }
+/* linear for the same reason thermo-snooze is: a timing function applies
+   between each PAIR of keyframes, and transform is only declared at the ends,
+   so anything eased would cover most of the path in the first fraction of the
+   time and then crawl. */
+@keyframes thermo-frost {
+  0%   { opacity: 0; transform: translate(0, 0) scale(0.4) rotate(0deg); }
+  18%  { opacity: 1; }
+  72%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--fx), var(--fy)) scale(1) rotate(150deg); }
+}
 .thermo-face {
   position: absolute;
   inset: 0;
@@ -1030,30 +1191,40 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   .thermo-switch-btn,
   .thermo-face,
   .thermo-animal-face,
+  .thermo-herd-face,
   .thermo-caption { transition: none; }
   .thermo-dot:hover .thermo-face,
   .thermo-animal:hover .thermo-animal-face,
+  .thermo-herd:hover .thermo-herd-face,
   .thermo-group:hover .thermo-group-face { transform: none; }
   /* the panel switch stops sliding and just cuts */
   .thermo-dot,
   .thermo-ticks,
-  .thermo-animals,
+  .thermo-animal,
+  .thermo-herd,
   .thermo-group,
   .thermo-stem,
   .thermo-view { transition: none; }
-  /* outspecifies .thermo-stem above, so it needs saying separately */
-  .thermogram[data-active="internal"] .thermo-stem { transition: none; }
-  .thermo-group { transform: none; }
-  /* the z's are motion and nothing but; without it they would stack up
-     unmoving in one spot, so drop them rather than freeze them */
+  /* both outspecify the .thermo-stem above, so they need saying separately */
+  .thermogram[data-active="internal"] .thermo-stem,
+  .thermo-animal .thermo-stem,
+  .thermogram[data-active="internal"] .thermo-animal .thermo-stem { transition: none; }
+  .thermo-group,
+  .thermo-herd { transform: none; }
+  /* Both the z's and the flakes are motion and nothing but; without it they
+     would stack up unmoving in one spot, so drop them rather than freeze
+     them. The flakes go with them: six glyphs piled on a 34px circle is not a
+     legible still. */
   .thermo-dot:hover .thermo-zzz span,
   .thermo-animal:hover .thermo-zzz span,
-  .thermo-group:hover .thermo-zzz span { animation: none; }
+  .thermo-herd:hover .thermo-zzz span,
+  .thermo-group:hover .thermo-zzz span,
+  .thermo-animal[data-mode="torpor"]:hover .thermo-flakes span { animation: none; }
 }
 /* Stack the two columns before the right column gets narrower than the plot's
    own width, and before the box's contents outgrow the carousel's height and
    leave the bar stopping short of the carousel's bottom edge. The third model
-   panel's header is what binds now, not the plot's 426px width: the question
+   panel's header is what binds now, not the plot's 432px width: the question
    plus the Ambient/Internal switch cost ~75px above the axis, so the box needs
    a carousel about 348px tall to keep the axis at its 230px floor, and it stops
    getting one below ~1150px. The head is a fixed 78px now, so the sum is

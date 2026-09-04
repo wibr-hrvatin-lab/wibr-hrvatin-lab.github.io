@@ -69,17 +69,57 @@ const sampleThermal = (fraction) => {
 // bar from the people: 22 C is 71.6 F, right in the densest part of the lab's
 // own spread, so as swarm members they would have forced the swarm about a
 // third wider. Outboard of the tick labels rather than between them and the
-// bar, so their stem crosses the label gutter at a height where there is no
-// tick (71.6 falls between the 70 and 75 marks) instead of sitting on one.
-// Unicode has no tardigrade, so that one is drawn -- see components/Tardigrade.
-// The other two are emoji, greyscaled in CSS to sit with the drawing.
+// bar, so their stems cross the label gutter and their markers never collide
+// with the human swarm on the other side.
+//
+// They mirror the people, deliberately. The people are spread out on ambient
+// and collapse into one circle on internal; the animals are one circle on
+// ambient -- all three species are housed at the same temperature, so there is
+// only one number to show -- and expand into a marker per state on internal,
+// where each species has both a body temperature and a torpid one.
 const ROOM_TEMP_C = 22;   // the real datum; the caption shows it rounded, in F
-const MODEL_SYSTEMS = [
-  { name: 'Mice', glyph: '\u{1F42D}' },
-  { name: 'Hamsters', glyph: '\u{1F439}' },
-  { name: 'Tardigrades', art: true },
-];
 const roomTempF = (ROOM_TEMP_C * 9) / 5 + 32;
+const cToF = (c) => (c * 9) / 5 + 32;
+
+// Cut from public/images/team/lab-animals.png, one square transparent PNG each.
+// Greyscaled in CSS: every team photo on this site is black and white, so
+// colour in this panel means temperature and nothing else.
+const ANIMAL_ART = {
+  mouse: '/images/team/animal-mouse.png',
+  hamster: '/images/team/animal-hamster.png',
+  tardigrade: '/images/team/animal-tardigrade.png',
+};
+
+// The ambient circle: all three species, housed at ROOM_TEMP_C. Order is the
+// triangle's, not a ranking -- see --tri-x/--tri-y in ThermoPlot.
+const MODEL_SYSTEMS = [
+  { key: 'hamster', name: 'Hamsters', art: ANIMAL_ART.hamster },
+  { key: 'mouse', name: 'Mice', art: ANIMAL_ART.mouse },
+  { key: 'tardigrade', name: 'Tardigrades', art: ANIMAL_ART.tardigrade },
+];
+
+// The internal panel: core body temperature and torpid temperature per species.
+// In C because that is how both the literature and the lab quote them -- the
+// axis is in F, so these are converted for position and caption alike, exactly
+// as ROOM_TEMP_C is. lo/hi are a real range: the marker sits at the midpoint
+// and the caption gives both ends rounded.
+// No tardigrade entry on purpose. It has no core body temperature to plot, so
+// it leaves with the ambient panel rather than being drawn at a number that
+// would be a lie -- the same reason the animals used to drop off this panel
+// altogether.
+const ANIMAL_STATES = [
+  { species: 'mouse',   name: 'Mice',     mode: 'sleep',  lo: 35, hi: 36 },
+  { species: 'mouse',   name: 'Mice',     mode: 'torpor', lo: 30, hi: 30 },
+  { species: 'hamster', name: 'Hamsters', mode: 'sleep',  lo: 34, hi: 35 },
+  { species: 'hamster', name: 'Hamsters', mode: 'torpor', lo: 4,  hi: 4 },
+];
+// A range collapses to one figure when both ends round the same way, so
+// 30 C reads "86 F" rather than "86-86 F".
+const tempLabel = ({ lo, hi }) => {
+  const a = Math.round(cToF(lo));
+  const b = Math.round(cToF(hi));
+  return a === b ? `${a}\u00b0F` : `${a}\u2013${b}\u00b0F`;
+};
 
 // Both panels are built by the same function, differing only in the temperature
 // they read off a person and how they lay the faces out.
@@ -102,10 +142,10 @@ const DOT_GAP = 52;      // --thermo-size (46px) plus its 3px ring either side
 // stretch of the distribution, not the head count. Five sleepers sit within 2 F
 // of each other (68, 68, 69, 70, 70) and no two of them can share a lane unless
 // the faces shrink below ~26px, so that cluster alone costs five lanes and
-// 426px of the column. The columns are already even; another sleeper in that
+// 432px of the column. The columns are already even; another sleeper in that
 // same 2 F band would need smaller faces or a different treatment for near-ties.
 
-const buildView = ({ members, tempOf, tickStep, dodge }) => {
+const buildView = ({ members, tempOf, tickStep, dodge, axisTemps = [] }) => {
   const people = members
     .filter((m) => tempOf(m) !== undefined)
     .sort((a, b) => tempOf(a) - tempOf(b));
@@ -114,8 +154,13 @@ const buildView = ({ members, tempOf, tickStep, dodge }) => {
   // face shouldn't land on pure navy (it reads as black rather than as a
   // colour), and a lab that is all at one temperature gets a single
   // mid-gradient dot instead of a divide-by-zero.
-  const coldest = people.length ? tempOf(people[0]) : 0;
-  const warmest = people.length ? tempOf(people[people.length - 1]) : 0;
+  // axisTemps are temperatures the axis has to REACH without being dots on it
+  // -- the animals' body and torpid temperatures. Without them the internal
+  // axis would still be built from the single human 98 F and pad to a 3 F
+  // window, and every animal marker would sit off the end of it.
+  const spread = [...people.map(tempOf), ...axisTemps].sort((a, b) => a - b);
+  const coldest = spread.length ? spread[0] : 0;
+  const warmest = spread.length ? spread[spread.length - 1] : 0;
   const pad = Math.max((warmest - coldest) * 0.18, 1.5);
   const axisMin = coldest - pad;
   const axisMax = warmest + pad;
@@ -137,11 +182,17 @@ const buildView = ({ members, tempOf, tickStep, dodge }) => {
     // leads with, falling back to the headshot for anyone without a second one.
     // Resolved here so the markup doesn't have to carry the crop fields for
     // both, and so each photo keeps the crop the editor saved for it.
-    const face = m.data.photo2
+    // sleepFace: 'photo' forces the headshot for anyone whose candid does not
+    // read at 46px; without it the candid wins wherever there is one.
+    const headshot = m.data.photo
+      ? { src: m.data.photo, position: m.data.photoPosition, zoom: m.data.photoZoom }
+      : null;
+    const candid = m.data.photo2
       ? { src: m.data.photo2, position: m.data.photo2Position, zoom: m.data.photo2Zoom }
-      : m.data.photo
-        ? { src: m.data.photo, position: m.data.photoPosition, zoom: m.data.photoZoom }
-        : null;
+      : null;
+    const face = m.data.sleepFace === 'photo'
+      ? headshot ?? candid
+      : candid ?? headshot;
     return { member: m, temp, fraction, lane, face, color: sampleThermal(fraction) };
   });
 
@@ -161,6 +212,7 @@ const buildView = ({ members, tempOf, tickStep, dodge }) => {
   return {
     dots,
     ticks,
+    fractionOf,
     lanes: dots.length ? Math.max(...dots.map((d) => d.lane)) + 1 : 0,
     roomFraction,
     showRoomTemp,
@@ -180,11 +232,58 @@ const ambient = buildView({
 const internal = buildView({
   members: current,
   tempOf: () => INTERNAL_TEMP_F,
-  // 5 F steps would put no tick at all inside the 96.5-99.5 F axis that a
-  // single-temperature panel produces
-  tickStep: 1,
+  // 10, not the 1 this panel used to want. It was a 3 F window when the only
+  // thing on it was the human 98 F; carrying the animals' torpid temperatures
+  // it spans ~80 F, where 1 F steps would be 80 ticks and 5 F steps 16.
+  tickStep: 10,
   dodge: false,
+  axisTemps: ANIMAL_STATES.map((st) => cToF((st.lo + st.hi) / 2)),
 });
+
+// The animals' own beeswarm, in the gutter outboard of the tick labels. Same
+// greedy algorithm as the people's, against the animal circle's own diameter
+// rather than a face's: the two species' body temperatures are only ~2 F apart
+// and their markers are 40px tall including the ring, so on an 80 F axis they
+// have to dodge sideways or sit on top of each other. Three lanes as the
+// numbers stand, which is exactly what --thermo-left was already wide enough
+// for -- so the plot's total width does not move.
+const ANIMAL_GAP = 39;   // --thermo-animal (34px) plus its 3px ring either side
+const animalPlaced = [];
+const animalStates = ANIMAL_STATES
+  .map((st) => ({ ...st, tempF: cToF((st.lo + st.hi) / 2) }))
+  .sort((a, b) => a.tempF - b.tempF)
+  .map((st) => {
+    const fraction = internal.fractionOf(st.tempF);
+    const y = fraction * AXIS_LENGTH;
+    let lane = 0;
+    while (animalPlaced.some((d) => d.lane === lane && Math.abs(d.y - y) < ANIMAL_GAP)) lane += 1;
+    animalPlaced.push({ y, lane });
+    return {
+      key: `${st.species}-${st.mode}`,
+      name: st.name,
+      mode: st.mode,
+      art: ANIMAL_ART[st.species],
+      label: `${st.mode === 'torpor' ? 'torpor at' : 'sleeps at'} ${tempLabel(st)}`,
+      fraction,
+      lane,
+      color: sampleThermal(fraction),
+    };
+  });
+const animalLanes = animalStates.length
+  ? Math.max(...animalStates.map((st) => st.lane)) + 1
+  : 0;
+
+// An animal's stem crosses the label gutter on its way to the bar, so a tick
+// sitting at the same height gets a 3px line straight through it and reads as
+// struck out. The label gives way: the marker is pointing at that spot already,
+// and its own caption carries the number. As the temperatures stand this drops
+// exactly one tick, the 40 F that hamster torpor sits 0.8 F under.
+// In fractions rather than degrees so it holds if the axis is rescaled -- 10px
+// is about half a label's height against AXIS_LENGTH.
+const TICK_CLEARANCE = 10 / AXIS_LENGTH;
+const internalTicks = internal.ticks.filter(
+  (t) => !animalStates.some((st) => Math.abs(st.fraction - t.fraction) < TICK_CLEARANCE)
+);
 
 // One dot per person carrying both panels' positions, so the switch can slide
 // them rather than swap one chart for another.
@@ -192,6 +291,7 @@ const internalAt = new Map(internal.dots.map((d) => [d.member.slug, d]));
 const thermoDots = ambient.dots.map((d) => ({
   member: d.member,
   sleepTemp: d.temp,
+  note: d.member.data.sleepNote,
   face: d.face,
   color: d.color,
   bottomAmbient: d.fraction,
@@ -385,10 +485,11 @@ const hasThermo = thermoDots.length > 0;
                 <ThermoPlot
                   dots={thermoDots}
                   ticksAmbient={ambient.ticks}
-                  ticksInternal={internal.ticks}
+                  ticksInternal={internalTicks}
                   lanes={ambient.lanes}
                   species={MODEL_SYSTEMS}
-                  speciesSlots={MODEL_SYSTEMS.length}
+                  animals={animalStates}
+                  animalLanes={animalLanes}
                   showRoomTemp={ambient.showRoomTemp}
                   roomFraction={ambient.roomFraction}
                   roomColor={ambient.roomColor}

@@ -21,8 +21,15 @@ interface Props {
   /* ambient's lane count: it is the wider panel, so it sets the plot's width
      for both, which is what stops the bar moving when you switch */
   lanes: number;
-  species: { name: string; glyph?: string; art?: boolean }[];
-  speciesSlots?: number;
+  /* the three species, shown together in the collapsed ambient circle */
+  species: { key: string; name: string; art: string }[];
+  /* one marker per species per state, for the expanded internal panel */
+  animals: {
+    key: string; name: string; mode: string; art: string;
+    label: string; fraction: number; lane: number; color: string;
+  }[];
+  /* how many lanes deep that swarm goes -- sets the gutter's width */
+  animalLanes: number;
   showRoomTemp: boolean;
   roomFraction: number;
   roomColor: string;
@@ -31,18 +38,38 @@ interface Props {
      there are no social photos to draw it from */
   group?: { src: string; position: string; zoom: number; fraction: number; color: string; label: string; temp: number };
 }
-import Tardigrade from './Tardigrade.astro';
 
 const {
-  dots, ticksAmbient, ticksInternal, lanes, species, speciesSlots,
+  dots, ticksAmbient, ticksInternal, lanes, species, animals, animalLanes,
   showRoomTemp, roomFraction, roomColor, roomTempF, group,
 } = Astro.props;
 
 const plotVars = [
   `--thermo-lanes: ${lanes}`,
-  `--thermo-species: ${speciesSlots ?? species.length}`,
+  `--thermo-animal-lanes: ${animalLanes}`,
 ].join('; ');
 const pct = (f: number) => `${(f * 100).toFixed(2)}%`;
+
+/* Triangle inside the collapsed ambient circle: one up top, two below. Percent
+   of the circle, each art centred on its point, so the arrangement holds at any
+   --thermo-herd size. Order matches MODEL_SYSTEMS. */
+const TRIANGLE = [
+  { x: '50%', y: '30%' },
+  { x: '31%', y: '68%' },
+  { x: '69%', y: '68%' },
+];
+/* Six directions, evenly spaced, for the torpor markers' snowflakes -- the
+   brief is "off in all directions", against the z's that only drift up and
+   right. px rather than percentages so every flake travels the same distance
+   however big its marker is. */
+const FLAKES = [
+  { x: '0px', y: '-34px' },
+  { x: '29px', y: '-17px' },
+  { x: '29px', y: '17px' },
+  { x: '0px', y: '34px' },
+  { x: '-29px', y: '17px' },
+  { x: '-29px', y: '-17px' },
+];
 ---
 <div class="thermo-plot" style={plotVars}>
   <div class="thermo-axis" aria-hidden="true">
@@ -62,34 +89,71 @@ const pct = (f: number) => `${(f * 100).toFixed(2)}%`;
       </div>
     ))}
   </div>
+  {/* All three species in one circle, at the temperature they are all housed
+      at. The ambient counterpart of .thermo-group: visible on this panel and
+      faded on the other, where the markers below expand out of it. showRoomTemp
+      is the caller's check that 22 C is actually on this axis. */}
   {showRoomTemp && (
     <div
-      class="thermo-animals"
-      style={`bottom: ${(roomFraction * 100).toFixed(2)}%; --dot-color: ${roomColor}`}
+      class="thermo-herd"
+      style={`--bottom-ambient: ${pct(roomFraction)}; --dot-color: ${roomColor}`}
     >
       <span class="thermo-stem" aria-hidden="true"></span>
-      {species.map((sp) => (
-        <span class="thermo-animal">
-          {/* The circle is its own element, exactly as .thermo-face is for a
-              person: it grows on hover, and the caption and z's must not grow
-              with it, so they cannot be its children. */}
-          <span class="thermo-animal-face">
-            <span class:list={["thermo-animal-glyph", { "is-art": sp.art }]} aria-hidden={!sp.art}>
-              {sp.art ? <Tardigrade /> : sp.glyph}
-            </span>
-          </span>
-          <span class="thermo-zzz" aria-hidden="true">
-            <span>z</span><span>z</span><span>z</span>
-          </span>
-          <span class="thermo-caption">
-            <strong>{sp.name}</strong>
-            <span class="thermo-temp">sleep at {Math.round(roomTempF)}&deg;F</span>
-          </span>
-        </span>
-      ))}
+      <span class="thermo-herd-face">
+        {species.map((sp, i) => (
+          <img
+            class="thermo-art"
+            src={sp.art}
+            alt=""
+            loading="lazy"
+            style={`--tri-x: ${TRIANGLE[i]?.x ?? '50%'}; --tri-y: ${TRIANGLE[i]?.y ?? '50%'}`}
+          />
+        ))}
+      </span>
+      <span class="thermo-zzz" aria-hidden="true">
+        <span>z</span><span>z</span><span>z</span>
+      </span>
+      <span class="thermo-caption">
+        <strong>Our animals</strong>
+        <span class="thermo-temp">sleep at {Math.round(roomTempF)}&deg;F</span>
+      </span>
     </div>
   )}
-  {dots.map(({ member, sleepTemp, bottomAmbient, laneAmbient, bottomInternal, face, color }) => (
+  {/* One marker per species per state, expanded on the internal panel. They
+      converge on the herd circle's spot and fade on the way back to ambient,
+      which is the people's collapse run in reverse. A torpor marker throws
+      snowflakes instead of z's: it is not asleep, it is cold. */}
+  {animals.map((an) => (
+    <div
+      class="thermo-animal"
+      data-mode={an.mode}
+      style={`--bottom-ambient: ${pct(roomFraction)}; --bottom-internal: ${pct(an.fraction)}; --lane-internal: ${an.lane}; --dot-color: ${an.color}`}
+    >
+      <span class="thermo-stem" aria-hidden="true"></span>
+      {/* The circle is its own element, exactly as .thermo-face is for a
+          person: it grows on hover, and the caption and the z's or flakes
+          must not grow with it, so they cannot be its children. */}
+      <span class="thermo-animal-face">
+        <img class="thermo-art" src={an.art} alt="" loading="lazy" />
+      </span>
+      {an.mode === 'torpor' ? (
+        <span class="thermo-flakes" aria-hidden="true">
+          {FLAKES.map((f) => (
+            <span style={`--fx: ${f.x}; --fy: ${f.y}`}>&#10052;</span>
+          ))}
+        </span>
+      ) : (
+        <span class="thermo-zzz" aria-hidden="true">
+          <span>z</span><span>z</span><span>z</span>
+        </span>
+      )}
+      <span class="thermo-caption">
+        <strong>{an.name}</strong>
+        <span class="thermo-temp">{an.label}</span>
+      </span>
+    </div>
+  ))}
+  {dots.map(({ member, sleepTemp, note, bottomAmbient, laneAmbient, bottomInternal, face, color }) => (
     <div
       class="thermo-dot"
       style={`--bottom-ambient: ${pct(bottomAmbient)}; --bottom-internal: ${pct(bottomInternal)}; --lane-ambient: ${laneAmbient}; --dot-color: ${color}`}
@@ -122,7 +186,7 @@ const pct = (f: number) => `${(f * 100).toFixed(2)}%`;
           title attribute so screen readers and touch users still get it. */}
       <span class="thermo-caption">
         <strong>{member.data.name}</strong>
-        <span class="thermo-temp">sleeps at {sleepTemp}&deg;F</span>
+        <span class="thermo-temp">{note ?? `sleeps at ${sleepTemp}\u00b0F`}</span>
       </span>
     </div>
   ))}
@@ -149,7 +213,7 @@ const pct = (f: number) => `${(f * 100).toFixed(2)}%`;
     </span>
     <span class="thermo-caption">
       <strong>{group.label}</strong>
-      <span class="thermo-temp">all of us at {group.temp}&deg;F</span>
+      <span class="thermo-temp">sleep at {group.temp}&deg;F</span>
     </span>
   </div>
   )}
