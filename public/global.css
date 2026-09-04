@@ -457,7 +457,11 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   flex-direction: column;
   transform: translateY(100%);
   opacity: 0;
-  transition: transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1),
+  /* Overshoots slightly and settles, so it springs up rather than just easing
+     in. The overshoot carries the chart's top a few px past its resting place,
+     where .thermo-views clips it -- which is the part that reads as the spring.
+     The head's own rise stays a plain ease-out; springing both looked busy. */
+  transition: transform 0.6s cubic-bezier(0.34, 1.32, 0.64, 1),
               opacity 0.4s ease;
 }
 .thermogram.is-open .thermo-view {
