@@ -388,18 +388,27 @@ h2.outside-heading {
    only here, not on the team cards above. */
 
 h2.outside-heading { margin: 0 0 1.75rem; }
-/* minmax(0, 0fr), not a bare 0fr. `0fr` means minmax(auto, 0fr), so the closed
-   template's minmax(0, 1fr) and this one differed in their MIN component --
-   0 versus auto. Mismatched track types do not interpolate cleanly, and
-   mid-transition the 0 minimum was being lost, which let the chart's
-   min-height inflate the tracks: the box grew past the carousel for a few
-   hundred ms and sprang back. Now only the flex factor changes, 1fr to 0fr,
-   and the 0 minimum holds the whole way through. */
-.thermogram.is-open { grid-template-rows: minmax(0, 0fr) auto auto minmax(0, 1fr); }
+/* Centred by dropping its own half-height off the panel's midpoint. Both `top`
+   and `margin-top` are plain interpolable values, so the rise to the top is a
+   real transition with nothing for the layout to renegotiate. --thermo-head is
+   this block's height, fixed rather than measured, because the chart's own
+   offset has to agree with it. */
+.thermo-head {
+  position: absolute;
+  left: var(--thermo-pad-x);
+  right: var(--thermo-pad-x);
+  top: 50%;
+  margin-top: calc(var(--thermo-head) / -2);
+  transition: top 0.5s cubic-bezier(0.22, 0.61, 0.36, 1),
+              margin-top 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.thermogram.is-open .thermo-head {
+  top: var(--thermo-pad-y);
+  margin-top: 0;
+}
 
 .thermo-question {
   /* no font-family: inheriting the body serif is the point */
-  grid-row: 2;
   margin: 0;
   text-align: center;
   /* evens the lines out instead of letting the last word wrap on its own */
@@ -412,7 +421,6 @@ h2.outside-heading { margin: 0 0 1.75rem; }
 /* Ambient / Internal, directly under the question and the same size in both
    states -- the panel no longer resizes anything when it opens. */
 .thermo-switch {
-  grid-row: 3;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -458,11 +466,19 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   border-color: #fff;
   color: var(--ink);
 }
+/* Pinned to the box below the head, so its height is the same in both states --
+   which is what makes the view's translateY(100%) a stable distance. It used to
+   be a grid row whose height changed as the panel opened, so 100% meant two
+   different things and the chart started from the wrong place. */
 .thermo-views {
-  grid-row: 4;
+  position: absolute;
+  top: calc(var(--thermo-pad-y) + var(--thermo-head));
+  left: var(--thermo-pad-x);
+  right: var(--thermo-pad-x);
+  bottom: var(--thermo-pad-y);
   display: grid;
   min-height: 0;
-  /* clipped so the chart is hidden below the row while closed and during the
+  /* clipped so the chart is hidden below the box while closed and during the
      slide up. .is-settled lifts it once that has finished -- the hover captions
      overflow the plot on purpose and would be cut off. */
   overflow: hidden;
@@ -531,25 +547,27 @@ h2.outside-heading { margin: 0 0 1.75rem; }
    the other. */
 .thermogram {
   min-width: 0;
-  /* Four rows: an empty spacer, the question, the switch, the chart.
-       closed  1fr auto auto 1fr   -- free space splits evenly above and below
-                                      the head, so it sits centred
-       open    0fr auto auto 1fr   -- the spacer collapses and the head rises
-     Only that first track animates. The chart's row stays flexible throughout,
-     so the view inside it keeps a height to translate by and can slide up from
-     below rather than being stretched into place.
-     minmax(0, 1fr) rather than a bare 1fr, and this is load-bearing. With an
-     indefinite height, grid sizes every flexible track to the LARGEST of
-     (base size / flex factor) across all of them. The chart row's base size is
-     the plot's 230px min-height, so a bare 1fr gave the empty spacer 230px too
-     -- a 577px box that overran the carousel and left white space under the
-     photo, then snapped down to 397px on opening because the spacer drops to
-     0fr. minmax(0, ...) pins the base size to 0, so the box's own minimum is
-     just the head and the carousel drives the height in both states. */
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr);
-  transition: grid-template-rows 0.55s cubic-bezier(0.22, 0.61, 0.36, 1);
-  padding: 1.25rem;
+  /* Height of the question-plus-switch block. Fixed, not measured, because the
+     chart is positioned against it: one line of question (1.15rem x 1.35) plus
+     the switch's 0.55rem gap, its ~28px buttons and its 0.85rem tail, with a
+     couple of px of air. If the question ever wraps to two lines this needs to
+     grow with it. */
+  --thermo-head: 78px;
+  /* the absolutely positioned children inset themselves by these, so padding
+     and insets cannot drift apart -- the narrow layout narrows the x one */
+  --thermo-pad-y: 1.25rem;
+  --thermo-pad-x: 1.25rem;
+  /* No animated grid here any more. Three attempts at animating
+     grid-template-rows all leaked the chart's height into the closed box in one
+     way or another -- fr tracks resolve against content, and the two templates
+     have to agree on their track types to interpolate at all. Both children are
+     absolutely positioned instead, so the box has NO in-flow content and its
+     height can only come from the carousel beside it. Every offset below is a
+     definite length or a percentage of a definite height.
+     Consequence: stacked, where there is no carousel, the min-height in the
+     media query at the bottom is the only thing giving this box a height. */
+  position: relative;
+  padding: var(--thermo-pad-y) var(--thermo-pad-x);
   border-radius: 10px;
   background: linear-gradient(165deg, #0d1544, #05082b 62%);
   border: 1px solid var(--blue-500);
@@ -1021,15 +1039,16 @@ h2.outside-heading { margin: 0 0 1.75rem; }
    panel's header is what binds now, not the plot's 426px width: the question
    plus the Ambient/Internal switch cost ~75px above the axis, so the box needs
    a carousel about 348px tall to keep the axis at its 230px floor, and it stops
-   getting one below ~1130px. */
-@media (max-width: 1140px) {
+   getting one below ~1150px. The head is a fixed 78px now, so the sum is
+   42px of padding + 78 + the 230px floor = 350px of carousel. */
+@media (max-width: 1160px) {
   .social-layout { grid-template-columns: 1fr; gap: 2rem; }
   .social-layout .carousel { margin: 0 auto; }
   /* Stacked, there is no carousel to match, and minmax(0, 1fr) means the box
      will not size itself off the chart either -- so it needs an explicit
      height. 460px leaves 343px for the axis, just over its 340px floor here. */
   .thermogram.is-open .thermo-plot { min-height: 340px; }
-  .thermogram { padding: 1.25rem 1rem; min-height: 460px; }
+  .thermogram { --thermo-pad-x: 1rem; min-height: 460px; }
 }
 
 /* Social — rotating photo carousel on the team page */

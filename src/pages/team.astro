@@ -360,6 +360,8 @@ const hasThermo = thermoDots.length > 0;
                 exactly where this comment started out. */}
             {/* Deliberately a <p>, not a heading: h1-h3 are the display face
                 sitewide, and this line is meant to be the body serif. */}
+            {/* Question and switch move together, so they are one block. */}
+            <div class="thermo-head">
             <p class="thermo-question">What temperature does our lab like to sleep at?</p>
             <div class="thermo-switch">
               {views.map((v) => (
@@ -372,6 +374,7 @@ const hasThermo = thermoDots.length > 0;
                   {v.label}
                 </button>
               ))}
+            </div>
             </div>
             {/* One plot for both panels. Switching sets data-active on the
                 .thermogram above; the plot's own custom properties do the rest,
