@@ -376,49 +376,40 @@ h2.outside-heading {
    only here, not on the team cards above. */
 
 h2.outside-heading { margin: 0 0 1.75rem; }
-.thermogram.is-open { grid-template-rows: 0fr auto auto 0fr 1fr; }
-
 .thermo-question {
   /* no font-family: inheriting the body serif is the point */
-  grid-row: 2;
+  grid-row: 1;
   margin: 0;
   text-align: center;
   /* evens the lines out instead of letting the last word wrap on its own */
   text-wrap: balance;
   color: #fff;
-  /* bigger while it is the only thing in the panel, then settling to 1.15rem
-     -- itself a notch up from the 1.05rem it used to sit at */
-  font-size: 1.35rem;
+  font-size: 1.15rem;
   line-height: 1.35;
-  transition: font-size 0.45s ease;
 }
-.thermogram.is-open .thermo-question { font-size: 1.15rem; }
 
-/* Ambient / Internal. Full-size buttons under the question while closed,
-   shrinking to a compact pair as the head rises. */
+/* Ambient / Internal, directly under the question and the same size in both
+   states -- the panel no longer resizes anything when it opens. */
 .thermo-switch {
-  grid-row: 3;
+  grid-row: 2;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.5rem;
-  margin: 1.1rem 0 0;
-  transition: margin 0.5s ease;
+  margin: 0.55rem 0 0.85rem;
 }
-.thermogram.is-open .thermo-switch { margin: 0.55rem 0 0.85rem; }
 .thermo-switch-btn {
   font-family: var(--font-display);
-  font-size: 0.85rem;
+  font-size: 0.78rem;
   letter-spacing: 0.02em;
-  padding: 0.5rem 1.1rem;
+  padding: 0.35rem 0.9rem;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.35);
   background: rgba(255, 255, 255, 0.07);
   color: #fff;
   cursor: pointer;
   transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease,
-              box-shadow 0.3s ease, transform 0.2s ease,
-              font-size 0.45s ease, padding 0.45s ease;
+              box-shadow 0.3s ease, transform 0.2s ease;
   box-shadow: 0 0 0 rgba(255, 183, 3, 0);
 }
 /* The gold glow off .hero-button on the front page, scaled down for a smaller
@@ -446,28 +437,31 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   border-color: #fff;
   color: var(--ink);
 }
-.thermogram.is-open .thermo-switch-btn {
-  font-size: 0.78rem;
-  padding: 0.35rem 0.9rem;
-}
-
 .thermo-views {
-  grid-row: 5;
+  grid-row: 3;
   display: grid;
   min-height: 0;
-  /* clipped so the chart does not spill out of the 0fr row while closed, or
-     during the opening slide. .is-settled lifts it once that has finished --
-     the hover captions overflow the plot on purpose and would be cut off. */
+  /* clipped so the chart is hidden below the row while closed and during the
+     slide up. .is-settled lifts it once that has finished -- the hover captions
+     overflow the plot on purpose and would be cut off. */
   overflow: hidden;
 }
 .thermogram.is-settled .thermo-views { overflow: visible; }
+/* Parked one row-height down, so opening slides it up into place rather than
+   the panel resizing around it. */
 .thermo-view {
   min-height: 0;
   display: flex;
   flex-direction: column;
+  transform: translateY(100%);
+  opacity: 0;
+  transition: transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1),
+              opacity 0.4s ease;
 }
-/* after the display: flex above, or [hidden] would not take effect */
-.thermo-view[hidden] { display: none; }
+.thermogram.is-open .thermo-view {
+  transform: translateY(0);
+  opacity: 1;
+}
 
 /* Carousel left, thermogram right. The carousel column is deliberately capped
    near the native width of the social photos (~600px): at the old full-width
@@ -512,16 +506,13 @@ h2.outside-heading { margin: 0 0 1.75rem; }
    the other. */
 .thermogram {
   min-width: 0;
-  /* Five rows, two of them empty spacers, with the children placed explicitly:
-       1  spacer  |  2  question  |  3  switch  |  4  spacer  |  5  views
-     Closed, the spacers are 1fr and the views 0fr, which centres the question
-     and switch in the panel. Open, the spacers collapse and the views take the
-     slack -- so the head rises to the top and the chart opens beneath it.
-     Animating grid-template-rows is what makes that a slide rather than a jump;
-     where that is unsupported it simply snaps, which is still usable. */
+  /* Three fixed rows -- question, switch, chart -- and nothing about them
+     moves. The head sits at the top from the start and stays there; opening
+     only slides the chart up into the third row from below. The panel used to
+     animate its own grid-template-rows to centre the head while closed, which
+     made the empty box look oversized and shifted everything on the way open. */
   display: grid;
-  grid-template-rows: 1fr auto auto 1fr 0fr;
-  transition: grid-template-rows 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+  grid-template-rows: auto auto 1fr;
   padding: 1.25rem;
   border-radius: 10px;
   background: linear-gradient(165deg, #0d1544, #05082b 62%);
@@ -662,6 +653,12 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   transform: scale(1);
   pointer-events: auto;
 }
+/* Stops at the bar's edge instead of overshooting into it. Every other stem
+   overshoots and is covered by the bar at z-index 2, but .thermo-group has a
+   z-index and a transform of its own, so it is a stacking context and its
+   stem paints above the bar however low its own z-index is. The bar's 1px
+   ring covers the join. */
+.thermo-group .thermo-stem { width: var(--thermo-gap); }
 .thermo-group-face {
   position: absolute;
   inset: 0;
@@ -706,6 +703,16 @@ h2.outside-heading { margin: 0 0 1.75rem; }
      which means this cannot come apart however the arithmetic rounds. */
   width: calc(var(--thermo-gap) + var(--lane) * var(--thermo-lane) + 8px);
   background: var(--dot-color);
+  /* The stem's width follows --lane, so without this it snapped to full length
+     while its face was still sliding. The delay makes the two directions
+     differ: a transition is read off the state being entered, so returning to
+     ambient (this rule) lets the face arrive first and then extends the stem
+     out to the bar, while collapsing inward (the rule below) pulls it in at
+     once. */
+  transition: width 0.45s ease 0.32s;
+}
+.thermogram[data-active="internal"] .thermo-stem {
+  transition: width 0.4s ease 0s;
 }
 /* Sleep z's drifting off a face's upper-right on hover, in that person's own
    place on the gradient. Sits above the caption chip (z-index 2) rather than
@@ -935,7 +942,9 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   .thermo-dot,
   .thermo-ticks,
   .thermo-animals,
-  .thermo-group { transition: none; }
+  .thermo-group,
+  .thermo-stem,
+  .thermo-view { transition: none; }
   .thermo-group { transform: none; }
   /* the z's are motion and nothing but; without it they would stack up
      unmoving in one spot, so drop them rather than freeze them */
