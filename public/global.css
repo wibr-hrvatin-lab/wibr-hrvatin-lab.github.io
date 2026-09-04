@@ -623,8 +623,16 @@ h2.outside-heading { margin: 0 0 1.75rem; }
    person's stem drew over another's face for the length of the fade, then
    snapped behind the instant opacity hit 1 and the contexts dissolved. This is
    the same trap the margin-bottom note above avoids for transforms. */
-.thermogram[data-active="internal"] .thermo-face,
-.thermogram[data-active="internal"] .thermo-stem { opacity: 0; }
+/* Scoped to .thermo-dot: unscoped, this also faded the group circle's own
+   stem, which is the one stem that has to stay visible on this panel. */
+.thermogram[data-active="internal"] .thermo-dot .thermo-face { opacity: 0; }
+/* Width 0, not just transparent. At its natural --lane: 0 width it is still a
+   20px stub, and on the way back that stub faded in before the faces had
+   finished moving. Nothing, then it grows. */
+.thermogram[data-active="internal"] .thermo-dot .thermo-stem {
+  opacity: 0;
+  width: 0;
+}
 /* Both scales sit on the axis at once and cross-fade. */
 .thermo-ticks {
   position: absolute;
@@ -721,12 +729,13 @@ h2.outside-heading { margin: 0 0 1.75rem; }
      ambient (this rule) lets the face arrive first and then extends the stem
      out to the bar, while collapsing inward (the rule below) pulls it in at
      once. */
-  transition: width 0.4s ease 0.7s, opacity 0.4s ease;
+  /* Both delayed by the 0.7s the faces take to slide, so on the way back there
+     is no stem at all until every face has landed -- then they fade in and
+     extend out to the bar together. */
+  transition: width 0.4s ease 0.7s, opacity 0.25s ease 0.7s;
 }
-/* Collapsing inward, the stem shrinks on exactly the same curve and duration
-   as its face's `left`, so the two stay joined the whole way. Returning, the
-   0.7s delay above holds it until every face has finished sliding -- then all
-   the stems extend out to the bar together. */
+/* Collapsing inward, the stem shrinks on the same curve and duration as its
+   face's `left`, so the two stay joined as they travel. */
 .thermogram[data-active="internal"] .thermo-stem {
   transition: width 0.7s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease;
 }
