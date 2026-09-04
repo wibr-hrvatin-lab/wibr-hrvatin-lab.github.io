@@ -399,12 +399,23 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   right: var(--thermo-pad-x);
   top: 50%;
   margin-top: calc(var(--thermo-head) / -2);
+  /* Above .thermo-views, which is its absolutely positioned sibling, comes
+     later in the DOM and -- while the panel is closed -- covers the whole box
+     BELOW the head's centred position, head included. Without this the views
+     box painted over the switch and ate every click on it, so the panel could
+     never be opened at all. Paired with pointer-events on .thermo-views; either
+     one fixes it, and both are cheap. */
+  z-index: 2;
   transition: top 0.5s cubic-bezier(0.22, 0.61, 0.36, 1),
               margin-top 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
+/* Once risen there is no overlap left to win, and dropping back to auto lets a
+   top-lane face's hover caption -- which overflows the plot upwards on purpose,
+   see .is-settled -- draw over the question rather than under it. */
 .thermogram.is-open .thermo-head {
   top: var(--thermo-pad-y);
   margin-top: 0;
+  z-index: auto;
 }
 
 .thermo-question {
@@ -478,11 +489,17 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   bottom: var(--thermo-pad-y);
   display: grid;
   min-height: 0;
+  /* Closed, this box is empty (its chart is translated out and clipped) but it
+     still overlaps the centred head, so it has to be transparent to the pointer
+     or the switch underneath is unclickable. Restored on opening, where the
+     faces need their own hover. */
+  pointer-events: none;
   /* clipped so the chart is hidden below the box while closed and during the
      slide up. .is-settled lifts it once that has finished -- the hover captions
      overflow the plot on purpose and would be cut off. */
   overflow: hidden;
 }
+.thermogram.is-open .thermo-views { pointer-events: auto; }
 .thermogram.is-settled .thermo-views { overflow: visible; }
 /* Parked one row-height down, so opening slides it up into place rather than
    the panel resizing around it. */
