@@ -388,7 +388,14 @@ h2.outside-heading {
    only here, not on the team cards above. */
 
 h2.outside-heading { margin: 0 0 1.75rem; }
-.thermogram.is-open { grid-template-rows: 0fr auto auto minmax(0, 1fr); }
+/* minmax(0, 0fr), not a bare 0fr. `0fr` means minmax(auto, 0fr), so the closed
+   template's minmax(0, 1fr) and this one differed in their MIN component --
+   0 versus auto. Mismatched track types do not interpolate cleanly, and
+   mid-transition the 0 minimum was being lost, which let the chart's
+   min-height inflate the tracks: the box grew past the carousel for a few
+   hundred ms and sprang back. Now only the flex factor changes, 1fr to 0fr,
+   and the 0 minimum holds the whole way through. */
+.thermogram.is-open { grid-template-rows: minmax(0, 0fr) auto auto minmax(0, 1fr); }
 
 .thermo-question {
   /* no font-family: inheriting the body serif is the point */

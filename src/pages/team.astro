@@ -476,7 +476,7 @@ const hasThermo = thermoDots.length > 0;
   // Thermogram: closed until one of Ambient / Internal is picked, then the head
   // rises and that panel opens. It never closes again -- picking the other one
   // just swaps which view is shown.
-  const SLIDE_MS = 560; // just past the .thermo-view slide, which is 0.55s
+  const SLIDE_MS = 620; // clear of the .thermo-view slide, which is 0.6s
 
   const setUpThermograms = () => document.querySelectorAll('[data-thermo]').forEach((panel) => {
     if (panel.dataset.ready) return;
