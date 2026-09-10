@@ -89,10 +89,18 @@ Requires Node.js 18+ (install from [nodejs.org](https://nodejs.org/) or via
 - **Photo cropping/centering**: run `npm run dev` and an **Edit photo** button
   appears under every team photo and news thumbnail, and on each social
   carousel photo. It opens the full original picture with a crop window you
-  drag and resize (powered by [Cropper.js](https://fengyuanchen.github.io/cropperjs/));
-  Save writes the crop straight back into the Markdown file and updates the
-  page behind the dialog. The button only exists in `npm run dev` — it is
-  compiled out of the deployed site, which has no way to write to your files.
+  drag and resize (powered by [Cropper.js](https://fengyuanchen.github.io/cropperjs/)),
+  next to a live preview clipped to the shape the photo actually lands in — the
+  circle on a team card, the rounded square of a news tile — so you can see what
+  the page will cut off while you drag.
+
+  **Save writes the crop into the Markdown file and commits it for you**, then
+  prints the short SHA in the dialog and in your `npm run dev` terminal. It does
+  *not* push: run `git push` yourself once you are happy. (It used to only write
+  the file, which meant a crop was an uncommitted change that the next
+  `git pull` or fresh clone quietly threw away.) The button only exists in
+  `npm run dev` — it is compiled out of the deployed site, which has no way to
+  write to your files.
 
   Under the hood it is just two frontmatter values you can also edit by hand:
   `photoPosition` (e.g. `"50% 50%"`, which point of the photo sits at the

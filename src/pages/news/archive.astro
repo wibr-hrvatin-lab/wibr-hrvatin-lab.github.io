@@ -16,11 +16,10 @@ const posts = (await getCollection('news')).sort((a, b) => b.data.date - a.data.
     <div class="wrap">
       <div class="news-grid">
         {posts.map((post) => (
-          <div class="news-card" data-photo-card>
+          <div class="news-card">
             <div class:list={["news-thumb", { "no-photo": !post.data.images[0] }]}>
               {post.data.images[0] && (
                 <img
-                  data-photo-slot="0"
                   src={post.data.images[0].src}
                   alt=""
                   loading="lazy"
@@ -64,7 +63,6 @@ const posts = (await getCollection('news')).sort((a, b) => b.data.date - a.data.
                 data-src1={post.data.images[0].src}
                 data-position1={post.data.images[0].position}
                 data-zoom1={post.data.images[0].zoom}
-                data-live-selector1='[data-photo-slot="0"]'
               >
                 Edit photo
               </button>

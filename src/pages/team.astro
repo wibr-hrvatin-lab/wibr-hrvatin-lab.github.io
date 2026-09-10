@@ -339,12 +339,11 @@ const hasThermo = thermoDots.length > 0;
           {group.label && <p class="tier-label">{group.label}</p>}
           <div class="team-grid">
             {group.members.map((m) => (
-              <div class="team-card" data-photo-card>
+              <div class="team-card">
                 <div class="photo-flip">
                   {m.data.photo && (
                     <img
                       class="photo-1"
-                      data-photo-slot="photo"
                       src={m.data.photo}
                       alt={m.data.name}
                       loading="lazy"
@@ -354,7 +353,6 @@ const hasThermo = thermoDots.length > 0;
                   {m.data.photo2 && (
                     <img
                       class="photo-2"
-                      data-photo-slot="photo2"
                       src={m.data.photo2}
                       alt=""
                       loading="lazy"
@@ -370,18 +368,17 @@ const hasThermo = thermoDots.length > 0;
                     data-content-type="team"
                     data-slug={m.slug}
                     data-aspect="1"
+                    data-shape="circle"
                     data-label1="Primary photo"
                     data-field1="photo"
                     data-src1={m.data.photo}
                     data-position1={m.data.photoPosition}
                     data-zoom1={m.data.photoZoom}
-                    data-live-selector1='[data-photo-slot="photo"]'
                     data-label2="Hover photo"
                     data-field2="photo2"
                     data-src2={m.data.photo2}
                     data-position2={m.data.photo2Position}
                     data-zoom2={m.data.photo2Zoom}
-                    data-live-selector2='[data-photo-slot="photo2"]'
                   >
                     Edit photo
                   </button>
@@ -408,9 +405,8 @@ const hasThermo = thermoDots.length > 0;
           <div class="carousel" data-carousel>
           <div class="carousel-track">
             {social.map((s, i) => (
-              <figure class:list={["carousel-slide", { "is-active": i === 0 }]} data-photo-card>
+              <figure class:list={["carousel-slide", { "is-active": i === 0 }]}>
                 <img
-                  data-photo-slot="image"
                   src={s.data.image}
                   alt={s.data.caption ?? ''}
                   loading={i === 0 ? 'eager' : 'lazy'}
@@ -429,7 +425,6 @@ const hasThermo = thermoDots.length > 0;
                     data-src1={s.data.image}
                     data-position1={s.data.position}
                     data-zoom1={s.data.zoom}
-                    data-live-selector1='[data-photo-slot="image"]'
                   >
                     Edit photo
                   </button>

@@ -1601,6 +1601,38 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   display: block;
   max-width: 100%;
 }
+/* Round the crop window itself wherever the photo lands in a circle, so the
+   dimmed part of the picture is exactly the part that gets thrown away. The
+   selector reaches into Cropper.js's own markup, which it builds as a sibling
+   of the <img> inside .dev-crop-image-wrap. */
+.dev-crop-pane[data-shape="circle"] .cropper-view-box,
+.dev-crop-pane[data-shape="circle"] .cropper-face {
+  border-radius: 50%;
+}
+/* Cropper renders a live copy of the crop into .dev-crop-preview and sets its
+   own width/height on it -- to the box's existing size, since the crop and the
+   box share an aspect ratio. Everything else here is ours. */
+.dev-crop-preview-wrap {
+  margin-top: 0.9rem;
+  text-align: center;
+}
+.dev-crop-preview {
+  /* Cropper sets overflow: hidden here itself; stated anyway, because it is
+     what makes the rounding actually clip the copy it draws inside. */
+  overflow: hidden;
+  margin: 0 auto;
+  border-radius: 4px;
+  background: var(--bg-alt);
+  box-shadow: var(--shadow-card);
+}
+.dev-crop-pane[data-shape="circle"] .dev-crop-preview {
+  border-radius: 50%;
+}
+.dev-crop-preview-label {
+  margin: 0.4rem 0 0;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
 .dev-crop-status {
   min-height: 1.2em;
   font-size: 0.85rem;
