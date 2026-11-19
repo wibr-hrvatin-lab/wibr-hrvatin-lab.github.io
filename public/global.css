@@ -1261,12 +1261,72 @@ h2.outside-heading { margin: 0 0 1.75rem; }
    42px of padding + 78 + the 230px floor = 350px of carousel. */
 @media (max-width: 1160px) {
   .social-layout { grid-template-columns: 1fr; gap: 2rem; }
-  .social-layout .carousel { margin: 0 auto; }
+  /* width has to be said outright. A grid item with auto side margins is no
+     longer stretched -- it shrinks to its content -- and every slide in here is
+     absolutely positioned, so the content width is 0 and the whole carousel
+     vanished whenever the columns stacked. 820px is .carousel's own cap, which
+     the two-column rule above overrides to 100%. */
+  .social-layout .carousel { width: 100%; max-width: 820px; margin: 0 auto; }
   /* Stacked, there is no carousel to match, and minmax(0, 1fr) means the box
      will not size itself off the chart either -- so it needs an explicit
      height. 460px leaves 343px for the axis, just over its 340px floor here. */
   .thermogram.is-open .thermo-plot { min-height: 340px; }
   .thermogram { --thermo-pad-x: 1rem; min-height: 460px; }
+}
+/* Phones. Everything above assumes the box is at least as wide as the plot,
+   and the plot is a fixed 432px: five lanes of 46px faces plus the animals'
+   gutter. Below ~520px it is not, and three things broke at once -- the plot
+   ran off the right of the screen and made the whole page scroll sideways, the
+   question wrapped to two lines and the switch to two rows so the head was
+   138px against the 78px the chart is offset by, and the chart then sat on top
+   of the Internal button, which could not be tapped.
+   The lane ASSIGNMENT is not touched: it only needs faces in one lane to be a
+   face-height apart vertically, and smaller faces on this taller stacked axis
+   clear that with room to spare. Only the horizontal sizes shrink. */
+@media (max-width: 520px) {
+  .outside-block .wrap { padding: 0 0.75rem; }
+  /* a hover chip is centred on its face and may be wider than the room left
+     beside an outer-lane face; opacity 0 still counts towards page width */
+  .outside-block { overflow-x: clip; }
+  .thermogram {
+    --thermo-pad-x: 0.5rem;
+    /* two lines of question rather than one: 78px + one more 1.15rem x 1.35 line */
+    --thermo-head: 104px;
+    /* 40px of padding + the head + the 340px axis floor */
+    min-height: 486px;
+  }
+  /* one row at any phone width, which is what --thermo-head budgets for */
+  .thermo-switch { flex-wrap: nowrap; gap: 0.4rem; }
+  .thermo-switch-btn {
+    font-size: 0.7rem;
+    letter-spacing: 0;
+    padding: 0.4rem 0.6rem;
+    white-space: nowrap;
+  }
+  .thermo-plot {
+    --thermo-labels: 40px;
+    --thermo-gap: 8px;
+    --thermo-animal: 24px;
+    --thermo-animal-gap: 3px;
+    --thermo-herd: 36px;
+    /* Whatever is left of the screen after the gutter, labels and bar, shared
+       between the lanes. 62px = the wrap's and the box's side padding, the
+       box's border, and a scrollbar's worth of slack. Tops out at the desktop
+       46px, so this hands over to the rules above without a jump. */
+    --thermo-size: clamp(20px, calc(
+      (100vw - 62px - var(--thermo-left) - var(--thermo-labels) - 8px
+       - var(--thermo-gap) - (var(--thermo-lanes) - 1) * 6px)
+      / var(--thermo-lanes)
+    ), 46px);
+    /* one visible diameter, as on desktop: the face plus its 3px ring each side */
+    --thermo-lane: calc(var(--thermo-size) + 6px);
+  }
+  .thermo-tick { font-size: 0.65rem; }
+  .thermo-group { --thermo-group-size: 48px; }
+  /* Lean each chip back towards the middle of the plot, further the further
+     out its lane is, so the outermost ones are not cut off at the screen edge. */
+  .thermo-dot .thermo-caption { left: calc(50% - var(--lane) * 13px); }
+  .thermo-animal .thermo-caption { left: calc(50% + var(--lane) * 12px); }
 }
 
 /* Social — rotating photo carousel on the team page */
