@@ -11,5 +11,5 @@ sleepTemp: 73
 photoPosition: 50.0% 16.7%
 photoZoom: 1.25
 photo2Position: 50.0% 50.0%
-photo2Zoom: 1
+photo2Zoom: 1.25
 ---
