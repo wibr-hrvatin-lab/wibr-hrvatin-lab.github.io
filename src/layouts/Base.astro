@@ -11,6 +11,9 @@ const nav = [
   { href: '/contact/', label: 'Contact' },
 ];
 const currentPath = Astro.url.pathname;
+// A section's link stays lit on its sub-pages too -- the news archive and the
+// individual posts all live under /news/.
+const isCurrent = (href) => currentPath === href || currentPath.startsWith(href);
 ---
 <!doctype html>
 <html lang="en">
@@ -19,6 +22,7 @@ const currentPath = Astro.url.pathname;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title} | Hrvatin Lab</title>
     <meta name="description" content="Hrvatin Lab at Whitehead Institute — studying the biology of torpor and hibernation." />
+    <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -42,7 +46,7 @@ const currentPath = Astro.url.pathname;
               <li>
                 <a
                   href={item.href}
-                  aria-current={currentPath === item.href ? 'page' : undefined}
+                  aria-current={isCurrent(item.href) ? 'page' : undefined}
                   transition:name={`nav-${item.href.replaceAll('/', '')}`}
                 >
                   {item.label}
@@ -63,9 +67,13 @@ const currentPath = Astro.url.pathname;
         <div class="wrap">
           <p>Hrvatin Lab · Whitehead Institute for Biomedical Research</p>
           <p>455 Main Street, Cambridge, MA 02142-1479</p>
-          <p>&copy; {new Date().getFullYear()} Hrvatin Lab</p>
+          <p>&copy; {new Date().getFullYear()} Hrvatin Lab · <a href="https://accessibility.mit.edu/">Accessibility</a></p>
         </div>
       </footer>
+    )}
+    {hideFooter && (
+      <!-- MIT requires an "Accessibility" link on every page; pages without the footer still carry it. -->
+      <a class="a11y-corner-link" href="https://accessibility.mit.edu/">Accessibility</a>
     )}
     <DevPhotoEditor />
   </body>

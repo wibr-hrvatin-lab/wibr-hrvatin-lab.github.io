@@ -1603,6 +1603,16 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   background: var(--gradient-thermal);
 }
 .site-footer p { margin: 0.2rem 0; }
+.site-footer a { color: inherit; }
+/* The MIT-required Accessibility link, on pages that hide the footer (the home hero). */
+.a11y-corner-link {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 2;
+  font-size: 0.85rem;
+  color: #e7e9f7;
+}
 
 /* Dev-only photo editor (npm run dev only — see src/components/DevPhotoEditor.astro) */
 .dev-edit-photo-btn {
