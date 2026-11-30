@@ -347,7 +347,7 @@ const hasThermo = thermoDots.length > 0;
                       src={m.data.photo}
                       alt={m.data.name}
                       loading="lazy"
-                      style={`object-position: ${m.data.photoPosition}; transform: scale(${m.data.photoZoom})`}
+                      style={`object-position: ${m.data.photoPosition}; transform-origin: ${m.data.photoPosition}; transform: scale(${m.data.photoZoom})`}
                     />
                   )}
                   {m.data.photo2 && (
@@ -356,7 +356,7 @@ const hasThermo = thermoDots.length > 0;
                       src={m.data.photo2}
                       alt=""
                       loading="lazy"
-                      style={`object-position: ${m.data.photo2Position}; transform: scale(${m.data.photo2Zoom})`}
+                      style={`object-position: ${m.data.photo2Position}; transform-origin: ${m.data.photo2Position}; transform: scale(${m.data.photo2Zoom})`}
                     />
                   )}
                 </div>
@@ -410,7 +410,7 @@ const hasThermo = thermoDots.length > 0;
                   src={s.data.image}
                   alt={s.data.caption ?? ''}
                   loading={i === 0 ? 'eager' : 'lazy'}
-                  style={`object-position: ${s.data.position}; transform: scale(${s.data.zoom})`}
+                  style={`object-position: ${s.data.position}; transform-origin: ${s.data.position}; transform: scale(${s.data.zoom})`}
                 />
                 {s.data.caption && <figcaption>{s.data.caption}</figcaption>}
                 {isDev && (

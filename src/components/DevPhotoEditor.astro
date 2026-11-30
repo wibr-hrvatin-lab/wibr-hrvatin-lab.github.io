@@ -23,9 +23,11 @@ const isDev = import.meta.env.DEV;
     // position/zoom (as stored in frontmatter) <-> a crop rectangle in the
     // photo's own natural pixel coordinates (what Cropper.js works in). The
     // site renders each photo with `object-fit: cover; object-position: X% Y%`
-    // plus `transform: scale(zoom)`, so the crop box is locked to the aspect
-    // ratio of the slot it will land in and zoom can only come out >= 1: a
-    // fixed-aspect crop is capped by plain cover at zoom 1.
+    // plus `transform: scale(zoom)` pivoting on that same X% Y%
+    // (transform-origin), so the zoomed crop can reach any part of the photo.
+    // The crop box is locked to the aspect ratio of the slot it will land in
+    // and zoom can only come out >= 1: a fixed-aspect crop is capped by plain
+    // cover at zoom 1.
     const coverCrop = (naturalW, naturalH, aspect) =>
       naturalW / naturalH > aspect
         ? { width: naturalH * aspect, height: naturalH }
@@ -98,6 +100,7 @@ const isDev = import.meta.env.DEV;
       const quoted = src.replace(/["\\]/g, '\\$&');
       document.querySelectorAll(`img[src="${quoted}"]`).forEach((el) => {
         el.style.objectPosition = position;
+        el.style.transformOrigin = position;
         el.style.transform = `scale(${zoom})`;
       });
     }

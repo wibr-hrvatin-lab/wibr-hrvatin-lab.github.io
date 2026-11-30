@@ -155,6 +155,27 @@ h1, h2, h3,
   border-bottom-color: var(--gold-400);
 }
 
+/* Header morph between the home page and inner pages. The links use the
+   browser's own morph (transition:animate="initial" in Base.astro), which
+   cross-fades old and new without dipping to blank; Astro's default "fade"
+   faded each label out and in over 180ms while it slid over 250ms, so the
+   labels blinked out mid-slide. One duration and curve for slide and fade. */
+::view-transition-group(brand),
+::view-transition-group(nav-research),
+::view-transition-group(nav-team),
+::view-transition-group(nav-news),
+::view-transition-group(nav-publications),
+::view-transition-group(nav-contact),
+::view-transition-old(brand), ::view-transition-new(brand),
+::view-transition-old(nav-research), ::view-transition-new(nav-research),
+::view-transition-old(nav-team), ::view-transition-new(nav-team),
+::view-transition-old(nav-news), ::view-transition-new(nav-news),
+::view-transition-old(nav-publications), ::view-transition-new(nav-publications),
+::view-transition-old(nav-contact), ::view-transition-new(nav-contact) {
+  animation-duration: 350ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
 /* Homepage hero */
 .hero-landing {
   position: relative;

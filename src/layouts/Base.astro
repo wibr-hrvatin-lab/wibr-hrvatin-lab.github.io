@@ -34,7 +34,7 @@ const isCurrent = (href) => currentPath === href || currentPath.startsWith(href)
     <header class:list={["site-header", { overlay: transparentHeader }]}>
       <div class:list={["wrap", "header-inner", { "nav-only": hideBrand }]}>
         {!hideBrand && (
-          <a class="brand" href="/" transition:name="brand">
+          <a class="brand" href="/" transition:name="brand" transition:animate="initial">
             <span class="brand-title">Hrvatin Lab</span>
             <span class="brand-sub">Whitehead Institute for Biomedical Research</span>
           </a>
@@ -47,6 +47,7 @@ const isCurrent = (href) => currentPath === href || currentPath.startsWith(href)
                   href={item.href}
                   aria-current={isCurrent(item.href) ? 'page' : undefined}
                   transition:name={`nav-${item.href.replaceAll('/', '')}`}
+                  transition:animate="initial"
                 >
                   {item.label}
                 </a>

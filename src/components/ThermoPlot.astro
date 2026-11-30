@@ -185,7 +185,7 @@ const FLAKES = Array.from({ length: FLAKE_COUNT }, (_, i) => {
             src={face.src}
             alt=""
             loading="lazy"
-            style={`object-position: ${face.position}; transform: scale(${face.zoom})`}
+            style={`object-position: ${face.position}; transform-origin: ${face.position}; transform: scale(${face.zoom})`}
           />
         ) : (
           <span class="thermo-initials" aria-hidden="true">
@@ -222,7 +222,7 @@ const FLAKES = Array.from({ length: FLAKE_COUNT }, (_, i) => {
         src={group.src}
         alt=""
         loading="lazy"
-        style={`object-position: ${group.position}; transform: scale(${group.zoom})`}
+        style={`object-position: ${group.position}; transform-origin: ${group.position}; transform: scale(${group.zoom})`}
       />
     </span>
     <span class="thermo-zzz" aria-hidden="true">
