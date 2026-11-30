@@ -21,7 +21,7 @@ const plainTitle = post.data.title.replace(/<[^>]+>/g, '');
     <div class="wrap">
       <p><a class="back-link" href="/news/">&larr; Back to news</a></p>
       <time datetime={post.data.date.toISOString()}>
-        {post.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+        {post.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}
       </time>
       <h1 set:html={post.data.title} />
     </div>

@@ -1,0 +1,8 @@
+# Build settings for Netlify, so they live in the repo rather than only in the
+# dashboard. Astro writes the finished site to dist/.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"

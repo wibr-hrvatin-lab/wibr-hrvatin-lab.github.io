@@ -45,11 +45,22 @@ const newsImage = z.preprocess(
   })
 );
 
+// Dates arrive two ways. Hand-written frontmatter has a bare YAML date, which
+// is already a Date; the /admin/ editor saves the same thing as a quoted
+// string, which z.date() rejects and fails the whole build over. Coercing takes
+// both. A blank optional date comes through as '' rather than missing, hence
+// the preprocess on the optional one.
+const requiredDate = z.coerce.date();
+const optionalDate = z.preprocess(
+  (val) => (val === '' || val === null ? undefined : val),
+  z.coerce.date().optional()
+);
+
 const news = defineCollection({
   type: 'content',
   schema: z.object({
     title: z.string(),
-    date: z.date(),
+    date: requiredDate,
     images: z.array(newsImage).default([]),
     // Where a press mention points. Optional -- most posts are lab news with
     // nowhere to go. When set, the tile shows a "Click to read more" link.
@@ -76,7 +87,7 @@ const social = defineCollection({
     // undated photo still shows rather than failing the build -- it sorts after
     // everything dated, and `order` breaks ties among the undated. Never
     // displayed; it is purely a sort key.
-    date: z.date().optional(),
+    date: optionalDate,
     order: z.number().default(100),
   }),
 });

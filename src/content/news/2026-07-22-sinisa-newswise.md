@@ -3,5 +3,5 @@ title: "Sinisa joins as a guest on the podcast <em>Curious by Nature</em> to tal
 date: 2026-07-22
 link: "https://www.newswise.com/articles/curious-by-nature-dr-sinis-a-hrvatin-what-can-humans-gain-from-hibernation-research"
 images:
-  - "/images/news/sinisa-newswise.jpeg"
+  - src: "/images/news/sinisa-newswise.jpeg"
 ---

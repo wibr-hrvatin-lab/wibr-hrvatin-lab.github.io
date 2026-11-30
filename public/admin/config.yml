@@ -14,10 +14,27 @@ collections:
     fields:
       - { label: "Title", name: "title", widget: "string" }
       - { label: "Date", name: "date", widget: "datetime", format: "YYYY-MM-DD" }
+      # Optional. A press mention's link, and for coverage of a specific paper a
+      # second link with its citation. Both are read by the news tiles.
+      - { label: "Link (press coverage, optional)", name: "link", widget: "string", required: false }
+      - label: "Paper (optional)"
+        name: "paper"
+        widget: "object"
+        required: false
+        fields:
+          - { label: "Paper link", name: "link", widget: "string", required: false }
+          - { label: "Citation (e.g. Martinez et al., bioRxiv, 2025)", name: "citation", widget: "string", required: false }
+      # Each photo carries its crop. Position and zoom are written by the Edit
+      # photo button in `npm run dev`; they are listed here so that saving a
+      # post from this editor keeps them instead of dropping them.
       - label: "Photos"
         name: "images"
         widget: "list"
-        field: { label: "Image", name: "image", widget: "image" }
+        required: false
+        fields:
+          - { label: "Image", name: "src", widget: "image" }
+          - { label: "Crop position", name: "position", widget: "string", default: "50% 50%" }
+          - { label: "Crop zoom", name: "zoom", widget: "number", value_type: "float", default: 1 }
       - { label: "Body (optional)", name: "body", widget: "markdown", required: false }
 
   - name: "team"
@@ -31,6 +48,12 @@ collections:
       - { label: "Email", name: "email", widget: "string", required: false }
       - { label: "Photo", name: "photo", widget: "image", required: false }
       - { label: "Photo (hover / flip)", name: "photo2", widget: "image", required: false }
+      # Crops, written by the Edit photo button in `npm run dev`. Listed so a
+      # save from this editor keeps them.
+      - { label: "Photo crop position", name: "photoPosition", widget: "string", default: "50% 50%", required: false }
+      - { label: "Photo crop zoom", name: "photoZoom", widget: "number", value_type: "float", default: 1, required: false }
+      - { label: "Hover photo crop position", name: "photo2Position", widget: "string", default: "50% 50%", required: false }
+      - { label: "Hover photo crop zoom", name: "photo2Zoom", widget: "number", value_type: "float", default: 1, required: false }
       - label: "Status"
         name: "status"
         widget: "select"
@@ -45,6 +68,13 @@ collections:
         name: "alumniYear"
         widget: "number"
         required: false
+      - { label: "Sleeping temperature in °F (optional — puts them on the Team page chart)", name: "sleepTemp", widget: "number", value_type: "float", required: false }
+      - { label: "Sleeping temperature caption (optional — replaces 'sleeps at N°F')", name: "sleepNote", widget: "string", required: false }
+      - label: "Which photo the chart uses (optional — defaults to the hover photo)"
+        name: "sleepFace"
+        widget: "select"
+        required: false
+        options: ["photo", "photo2"]
       - { label: "Note (alumni current position, etc.)", name: "body", widget: "markdown", required: false }
 
   - name: "social"
@@ -55,7 +85,10 @@ collections:
     fields:
       - { label: "Photo", name: "image", widget: "image" }
       - { label: "Caption", name: "caption", widget: "string", required: false }
-      - { label: "Sort order (lowest shows first)", name: "order", widget: "number", default: 100 }
+      - { label: "Date taken (the carousel shows the newest first)", name: "date", widget: "datetime", format: "YYYY-MM-DD", required: false }
+      - { label: "Crop position", name: "position", widget: "string", default: "50% 50%", required: false }
+      - { label: "Crop zoom", name: "zoom", widget: "number", value_type: "float", default: 1, required: false }
+      - { label: "Sort order (only used between photos with no date)", name: "order", widget: "number", default: 100 }
 
   - name: "publications"
     label: "Publications"
