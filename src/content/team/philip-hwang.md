@@ -10,6 +10,6 @@ order: 1
 sleepTemp: 74
 photoPosition: 50.0% 50.0%
 photoZoom: 1.001
-photo2Position: 53.1% 20.0%
+photo2Position: 43.1% 30.0%
 photo2Zoom: 1.084
 ---
