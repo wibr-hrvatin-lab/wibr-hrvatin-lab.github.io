@@ -122,7 +122,6 @@ const FLAKES = Array.from({ length: FLAKE_COUNT }, (_, i) => {
             class="thermo-art"
             src={sp.art}
             alt=""
-            decoding="async"
             style={`--tri-x: ${TRIANGLE[i]?.x ?? '50%'}; --tri-y: ${TRIANGLE[i]?.y ?? '50%'}`}
           />
         ))}
@@ -151,7 +150,7 @@ const FLAKES = Array.from({ length: FLAKE_COUNT }, (_, i) => {
           person: it grows on hover, and the caption and the z's or flakes
           must not grow with it, so they cannot be its children. */}
       <span class="thermo-animal-face">
-        <img class="thermo-art" src={an.art} alt="" decoding="async" />
+        <img class="thermo-art" src={an.art} alt="" />
       </span>
       {an.mode === 'torpor' ? (
         <span class="thermo-flakes" aria-hidden="true">
@@ -184,7 +183,6 @@ const FLAKES = Array.from({ length: FLAKE_COUNT }, (_, i) => {
           <img
             src={face.src}
             alt=""
-            decoding="async"
             style={`object-position: ${face.position}; transform-origin: ${face.position}; transform: scale(${face.zoom})`}
           />
         ) : (
@@ -221,7 +219,6 @@ const FLAKES = Array.from({ length: FLAKE_COUNT }, (_, i) => {
       <img
         src={group.src}
         alt=""
-        decoding="async"
         style={`object-position: ${group.position}; transform-origin: ${group.position}; transform: scale(${group.zoom})`}
       />
     </span>
