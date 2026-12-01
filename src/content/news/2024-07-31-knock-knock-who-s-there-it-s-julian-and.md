@@ -4,7 +4,7 @@ title: >-
   Prize!!
 date: 2024-07-31T00:00:00.000Z
 images:
-  - src: /images/news/julian-regeneron.png
+  - src: /images/news/julian-regeneron.jpg
     position: 50.0% 50.0%
     zoom: 1
 ---
