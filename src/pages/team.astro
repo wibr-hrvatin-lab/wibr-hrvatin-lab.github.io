@@ -346,7 +346,7 @@ const hasThermo = thermoDots.length > 0;
                       class="photo-1"
                       src={m.data.photo}
                       alt={m.data.name}
-                      loading="lazy"
+                      decoding="async"
                       style={`object-position: ${m.data.photoPosition}; transform-origin: ${m.data.photoPosition}; transform: scale(${m.data.photoZoom})`}
                     />
                   )}
@@ -355,7 +355,7 @@ const hasThermo = thermoDots.length > 0;
                       class="photo-2"
                       src={m.data.photo2}
                       alt=""
-                      loading="lazy"
+                      decoding="async"
                       style={`object-position: ${m.data.photo2Position}; transform-origin: ${m.data.photo2Position}; transform: scale(${m.data.photo2Zoom})`}
                     />
                   )}

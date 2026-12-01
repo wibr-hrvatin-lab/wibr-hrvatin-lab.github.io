@@ -28,7 +28,7 @@ const plainTitle = post.data.title.replace(/<[^>]+>/g, '');
   </section>
   <section class="block">
     <div class="wrap">
-      {post.data.images.map((img) => <img src={img.src} alt="" loading="lazy" style="max-width: 100%; border-radius: 4px; margin-bottom: 1rem;" />)}
+      {post.data.images.map((img) => <img src={img.src} alt="" decoding="async" style="max-width: 100%; border-radius: 4px; margin-bottom: 1rem;" />)}
       <Content />
       {post.data.link && (
         <p><a href={post.data.link} target="_blank" rel="noopener">Click to read more &rarr;</a></p>
