@@ -6,7 +6,7 @@ paper:
   link: "https://doi.org/10.64898/2025.12.05.692394"
   citation: "Martinez et al., bioRxiv, 2025"
 images:
-  - src: /images/news/science-brain.png
+  - src: /images/news/science-brain.jpg
     position: 0.0% 0.0%
     zoom: 1
 ---

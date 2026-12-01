@@ -18,7 +18,6 @@ const posts = (await getCollection('news')).sort((a, b) => b.data.date - a.data.
                 <img
                   src={post.data.images[0].src}
                   alt=""
-                  loading="lazy"
                   style={`object-position: ${post.data.images[0].position}; transform-origin: ${post.data.images[0].position}; transform: scale(${post.data.images[0].zoom})`}
                 />
               )}
