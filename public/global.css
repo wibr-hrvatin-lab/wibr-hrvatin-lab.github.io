@@ -398,8 +398,7 @@ h2.outside-heading {
 .team-card .photo-flip img.photo-2 { opacity: 0; }
 .team-card .photo-flip:hover img.photo-1 { opacity: 0; }
 .team-card .photo-flip:hover img.photo-2 { opacity: 1; }
-.team-card h3 { margin: 0.25rem 0 0; font-size: 1.2rem; }
-.team-card .role { font-size: 1rem; color: var(--muted); margin: 0.2rem 0; }
+.team-card h3 { margin: 0.25rem 0 0.2rem; font-size: 1.2rem; }
 .team-card a { font-size: 1rem; }
 
 /* Sleeping temperature — a vertical thermogram sharing the Social section with
