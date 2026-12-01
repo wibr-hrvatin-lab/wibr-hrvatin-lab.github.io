@@ -76,5 +76,19 @@ const isCurrent = (href) => currentPath === href || currentPath.startsWith(href)
       <a class="a11y-corner-link" href="https://accessibility.mit.edu/">Accessibility</a>
     )}
     <DevPhotoEditor />
+    <script>
+      // Touch screens: tap a news tile to show its text, tap again to hide it
+      // (see "news tiles" in global.css). One listener on the document, so it
+      // keeps working after view-transition page swaps. Taps on the tile's own
+      // links fall through to the link.
+      if (matchMedia('(hover: none)').matches) {
+        document.addEventListener('click', (e) => {
+          const tile = e.target.closest('.news-thumb:not(.no-photo)');
+          if (!tile || e.target.closest('a, button')) return;
+          const open = tile.classList.toggle('is-open');
+          if (open) document.querySelectorAll('.news-thumb.is-open').forEach((t) => t !== tile && t.classList.remove('is-open'));
+        });
+      }
+    </script>
   </body>
 </html>

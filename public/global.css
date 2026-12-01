@@ -1554,11 +1554,8 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   font-size: 1.1rem;
   color: var(--ink);
 }
-/* No hover to reveal on touch screens, and nothing to reveal without a photo. */
+/* Nothing to reveal without a photo. Touch screens: see "news tiles" below. */
 .news-card .news-thumb.no-photo .news-overlay { opacity: 1; }
-@media (hover: none) {
-  .news-overlay { opacity: 1; }
-}
 @media (max-width: 820px) {
   .news-grid { grid-template-columns: repeat(2, 1fr); }
 }
@@ -1746,4 +1743,61 @@ h2.outside-heading { margin: 0 0 1.75rem; }
   background: var(--blue-500);
   color: #fff;
   border-color: var(--blue-500);
+}
+
+/* ---- Phones: home hero and header ---- */
+@media (max-width: 700px) {
+  /* Five links cannot share one row at phone width; keep the two rows tight
+     so they read as one menu rather than two stacked bars. */
+  .site-header nav ul { gap: 0.35rem 1.1rem; }
+  .site-header nav a { font-size: 1.1rem; }
+  /* Narrow enough that the links always break 3 + 2: at 390px they otherwise
+     fit four across and leave "Contact" alone on the second row. */
+  .site-header nav ul { max-width: 20rem; }
+  .header-inner.nav-only nav ul { margin: 0 auto; }
+  /* Smaller brand block so the institute name stays on one line and the
+     header doesn't take half the screen on inner pages. */
+  .brand-title { font-size: 1.5rem; }
+  .brand-sub { font-size: 0.9rem; }
+  .header-inner { min-height: 0; }
+  /* Fit "HRVATIN LAB" on one line at any phone width. */
+  .hero-landing h1 { font-size: clamp(2.2rem, 11vw, 4rem); white-space: nowrap; }
+  .hero-landing p.hero-org { font-size: 1rem; padding: 0 1rem; }
+  /* On a tall narrow screen "cover" cropped both mice off the sides. Show the
+     whole photo width instead, below the title; its border is one flat navy
+     (rgb 2,1,71), so the fill colour hides the photo's edges. */
+  .hero-landing {
+    background-color: rgb(2, 1, 71);
+    background-size: 100% 100%, 110% auto;
+    background-repeat: no-repeat;
+    background-position: center, center 75%;
+  }
+}
+
+/* ---- Touch screens: news tiles ---- */
+/* No hover on a phone, so the text used to sit over every photo permanently.
+   Now the photo shows first; a tap opens that tile's text (is-open, toggled by
+   the script in Base.astro) and a second tap closes it. The closed overlay
+   takes no taps, so the first tap can't land on a hidden link. The selector
+   out-ranks .news-thumb:hover, which phones leave stuck on after a tap. */
+@media (hover: none) {
+  .news-card .news-thumb:not(.is-open):not(.no-photo) .news-overlay { opacity: 0; pointer-events: none; }
+  .news-card .news-thumb.is-open .news-overlay { opacity: 1; }
+  .news-card .news-thumb:not(.no-photo) { cursor: pointer; }
+  .news-card .news-thumb:not(.no-photo)::after {
+    content: "Tap to read";
+    position: absolute;
+    right: 0.6rem;
+    bottom: 0.6rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(242, 240, 234, 0.9);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .news-card .news-thumb.is-open::after { opacity: 0; }
 }
