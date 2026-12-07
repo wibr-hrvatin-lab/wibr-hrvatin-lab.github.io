@@ -11,6 +11,9 @@
   --max-width: 1080px;
   --bg-alt: #f2f0ea;
   --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  /* small text. Lato ships 400 and 700 (plus italics) only -- the weights
+     requested in Base.astro -- so a 500 or 600 here would round to one of those. */
+  --font-body: 'Lato', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --gradient-thermal: linear-gradient(90deg, var(--navy-900), var(--blue-500), var(--gold-400), var(--orange-600));
   /* The same four colours, reordered coolest-to-hottest for the team page's
      sleeping-temperature scale. --gradient-thermal is decorative and only ever
@@ -30,7 +33,7 @@
 
 body {
   margin: 0;
-  font-family: "Georgia", "Iowan Old Style", serif;
+  font-family: var(--font-body);
   color: var(--ink);
   background: var(--bg);
   line-height: 1.6;
@@ -439,7 +442,7 @@ h2.outside-heading { margin: 0 0 1.75rem; }
 }
 
 .thermo-question {
-  /* no font-family: inheriting the body serif is the point */
+  /* no font-family: inheriting the body face is the point */
   margin: 0;
   text-align: center;
   /* evens the lines out instead of letting the last word wrap on its own */
@@ -1573,9 +1576,11 @@ h2.outside-heading { margin: 0 0 1.75rem; }
 
 /* Publications */
 .pub-list { list-style: none; padding: 0; }
-.pub-list li { margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
-.pub-list .pub-title { font-weight: bold; }
-.pub-list .pub-meta { color: var(--muted); font-size: 0.9rem; }
+.pub-list li { margin-bottom: 1.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); }
+/* the three lines of one publication sit close together; the gap between
+   publications comes from the li, not from paragraph margins */
+.pub-list .pub-title { font-family: var(--font-display); font-weight: 600; margin: 0 0 0.3rem; line-height: 1.4; }
+.pub-list .pub-meta { color: var(--muted); font-size: 0.9rem; margin: 0.15rem 0 0; line-height: 1.45; }
 
 /* Contact */
 .contact-layout {
